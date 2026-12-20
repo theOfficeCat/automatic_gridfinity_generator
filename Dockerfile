@@ -1,4 +1,4 @@
-FROM python:3.12-slim-bookworm
+FROM python:3.12-slim-trixie
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
@@ -17,6 +17,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libopengl0 \
     libglu1-mesa \
     libgmp10 \
+    libgpg-error0 \
+    libcom-err2 \
     libx11-6 \
     libxext6 \
     libxrender1 \
