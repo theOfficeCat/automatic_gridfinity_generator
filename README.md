@@ -63,3 +63,7 @@ uv run gfwrap bins "1x1x3" "2x1x3 2x1" --format 3mf
 ```
 
 Outputs are saved under `output/`.
+
+## License
+
+This project is licensed under the GNU General Public License v3.0. See [LICENSE](LICENSE) for the full text.
