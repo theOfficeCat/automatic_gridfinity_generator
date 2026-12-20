@@ -616,7 +616,9 @@ def _build_tile_defines(tile: UniqueTileSpec, plan: BaseplatePlan, config: Basep
     return defines
 
 
-def _build_connectors_scad(plan: BaseplatePlan, config: BaseplateConfig) -> str:
+def _build_connectors_scad(
+    plan: BaseplatePlan, config: BaseplateConfig, vendor_dir: Path | None = None
+) -> str:
     """Generate a standalone OpenSCAD file laying out the exact required connectors."""
     c = plan.connectors
     items: list[str] = []
@@ -659,11 +661,12 @@ def _build_connectors_scad(plan: BaseplatePlan, config: BaseplateConfig) -> str:
             )
             idx += 1
 
+    prefix = f"{vendor_dir.as_posix()}/" if vendor_dir is not None else ""
     body = "\n".join(items)
     return (
-        "include <modules/gridfinity_constants.scad>\n"
-        "use <modules/module_gridfinity_block.scad>\n"
-        "use <modules/module_gridfinity_frame_connectors.scad>\n"
+        f"include <{prefix}modules/gridfinity_constants.scad>\n"
+        f"use <{prefix}modules/module_gridfinity_block.scad>\n"
+        f"use <{prefix}modules/module_gridfinity_frame_connectors.scad>\n"
         "$fa = 6;\n$fs = 0.1;\n"
         "set_environment(width=1, depth=1, pitch=[42,42,7])\n"
         "union() {\n"
@@ -791,9 +794,9 @@ def generate_baseplate_batch(
     ):
         conn_name = f"connectors_{config.connector_type}_x{plan.connectors.total_count}.{ext}"
         conn_out = out_dir / conn_name
-        scad_code = _build_connectors_scad(plan, config)
+        scad_code = _build_connectors_scad(plan, config, vendor_dir=baseplate_scad.parent)
         with tempfile.NamedTemporaryFile(
-            mode="w", suffix=".scad", dir=str(baseplate_scad.parent), delete=False, encoding="utf-8"
+            mode="w", suffix=".scad", dir=str(out_dir), delete=False, encoding="utf-8"
         ) as tmp:
             tmp.write(scad_code)
             tmp_scad = Path(tmp.name)
