@@ -93,6 +93,13 @@ def test_shortbolt_variants_and_preview():
         "{sbolt(countersunk,hex)} M3×8",
         "{sbolt(socket,hex,flip)} M5×16",
         "{sbolt(round,-,tapping)} M3×10",
+        "{sbolt(flanged,+)} M3×6",
+        "{sbolt(flanged,hex)} M3×8",
+        "{sbolt(mobo,+)} M3×5",
+        "{sbolt(cylinder,hex)} M3×16",
+        "{sbolt(button,torx)} M3×12",
+        "{sbolt(flat,hex)} M3×10",
+        "{sbolt(flanged,+,flip)} M3×6",
     ]
     cfg = LabelBatchConfig(labels=variants)
     for text in variants:
@@ -149,6 +156,29 @@ def test_shortbolt_3mf_has_socket_cutout_hole(tmp_path: Path):
 
     opts = _build_render_options(cfg)
     sk = fragments.fragment_from_spec("sbolt(hex)").render(9.0, 20.0, opts)
+    assert len(sk.faces()) == 1
+    assert len(sk.faces()[0].inner_wires()) == 1
+
+
+def test_shortbolt_flanged_3mf_and_hole(tmp_path: Path):
+    cfg = LabelBatchConfig(
+        labels=["{sbolt(flanged,+)} M3×5"],
+        cullenect_version="v2.0.0",
+        style="embedded",
+        depth_mm=0.4,
+        output_format="3mf",
+    )
+    result = generate_label_batch(cfg, tmp_path)
+    assert result.plate_file is not None
+    bases, tris = _inspect_3mf_parts(result.plate_file.path)
+    assert bases == [("Black", "#000000FF"), ("White", "#FFFFFFFF")]
+    assert tris["Body"] > 0 and tris["Text"] > 0
+
+    from gflabel import fragments
+    from gfwrap.labels import _build_render_options
+
+    opts = _build_render_options(cfg)
+    sk = fragments.fragment_from_spec("sbolt(flanged,+)").render(9.0, 20.0, opts)
     assert len(sk.faces()) == 1
     assert len(sk.faces()[0].inner_wires()) == 1
 

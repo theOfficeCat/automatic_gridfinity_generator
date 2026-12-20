@@ -508,11 +508,13 @@
               <button type="button" class="btn btn-sm" id="btn-open-symbols">Symbols...</button>
             </h2>
             <div class="toolbar">
-              <button type="button" class="chip" data-insert="{sbolt(hex)}">{sbolt(hex)}</button>
-              <button type="button" class="chip" data-insert="{sbolt(+)}">{sbolt(+)}</button>
-              <button type="button" class="chip" data-insert="{sbolt(torx)}">{sbolt(torx)}</button>
-              <button type="button" class="chip" data-insert="{sbolt(-)}">{sbolt(-)}</button>
+              <button type="button" class="chip" data-insert="{sbolt(round,hex)}">{sbolt(round,hex)}</button>
+              <button type="button" class="chip" data-insert="{sbolt(socket,hex)}">{sbolt(socket,hex)}</button>
               <button type="button" class="chip" data-insert="{sbolt(countersunk,hex)}">{sbolt(countersunk,hex)}</button>
+              <button type="button" class="chip" data-insert="{sbolt(flanged,+)}">{sbolt(flanged,+)}</button>
+              <button type="button" class="chip" data-insert="{sbolt(flanged,hex)}">{sbolt(flanged,hex)}</button>
+              <button type="button" class="chip" data-insert="{sbolt(round,+)}">{sbolt(round,+)}</button>
+              <button type="button" class="chip" data-insert="{sbolt(socket,torx)}">{sbolt(socket,torx)}</button>
               <button type="button" class="chip" data-insert="{nut}">{nut}</button>
               <button type="button" class="chip" data-insert="{washer}">{washer}</button>
               <button type="button" class="chip" data-insert="{|}">{|}</button>
@@ -522,7 +524,7 @@
 {sbolt(+)} M3×12
 {nut} M3
 {washer} M3</textarea>
-            <div class="note">Use <code>\n</code> inside a line for two-line labels. Click any line to update the preview below.</div>
+            <div class="note">Use <code>\n</code> inside a line for two-line labels. Click any line to update the preview below.<br/>Heads: <code>round</code>, <code>socket</code> (cylindrical), <code>countersunk</code>, <code>flanged</code> (PC M3), <code>pan</code> · Drives: <code>hex</code>, <code>+</code>, <code>-</code>, <code>torx</code>, <code>pozi</code>, <code>sq</code> · Modifiers: <code>flip</code>, <code>tapping</code></div>
 
             <div class="actions-row">
               <button type="button" class="btn btn-primary" id="btn-gen-labels">Generate Label Batch</button>

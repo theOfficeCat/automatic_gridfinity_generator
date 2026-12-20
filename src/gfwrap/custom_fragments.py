@@ -84,28 +84,52 @@ def _bold_drive_sketch(drive: str, radius: float, head_w: float) -> Sketch:
     "sbolt",
     "shortbolt",
     examples=[
-        "{sbolt(hex)}",
-        "{sbolt(+)}",
-        "{sbolt(torx)}",
+        "{sbolt(round,hex)}",
+        "{sbolt(socket,hex)}",
         "{sbolt(countersunk,hex)}",
+        "{sbolt(flanged,+)}",
+        "{sbolt(flanged,hex)}",
     ],
 )
 class ShortBoltFragment(fragments.BoltBase):
-    """Compact short bolt with oversized integrated drive socket (0.4 mm nozzle friendly, full text height)."""
+    """Compact short bolt with oversized drive socket. Heads: round, socket, countersunk, flanged (PC M3), pan. Drives: hex, +, -, torx, pozi, sq."""
+
+    HEAD_SHAPES = {"countersunk", "pan", "round", "socket", "flanged"}
+    FEATURE_ALIAS = {
+        **fragments.BoltBase.FEATURE_ALIAS,
+        "csk": "countersunk",
+        "flat": "countersunk",
+        "button": "round",
+        "dome": "round",
+        "cap": "socket",
+        "cylinder": "socket",
+        "cylindrical": "socket",
+        "flange": "flanged",
+        "truss": "flanged",
+        "washerhead": "flanged",
+        "mobo": "flanged",
+        "pc": "flanged",
+    }
 
     overheight = 1.0
     examples = [
-        "{sbolt(hex)}",
-        "{sbolt(+)}",
-        "{sbolt(torx)}",
+        "{sbolt(round,hex)}",
+        "{sbolt(socket,hex)}",
         "{sbolt(countersunk,hex)}",
+        "{sbolt(flanged,+)}",
+        "{sbolt(flanged,hex)}",
     ]
 
     def render(self, height: float, maxsize: float, options: RenderOptions) -> Sketch:
         # Compact proportions tuned for 1U Cullenect labels (36 x 11 mm)
-        width = 1.05 * height
-        head_w = 0.62 * height
-        body_w = width - head_w  # 0.43 * height
+        if self.headshape == "flanged":
+            head_w = 0.66 * height
+            body_w = 0.42 * height
+            width = head_w + body_w  # 1.08 * height
+        else:
+            width = 1.05 * height
+            head_w = 0.62 * height
+            body_w = width - head_w  # 0.43 * height
         x0 = -width / 2.0
         x_head = x0 + body_w
         x_right = width / 2.0
@@ -149,6 +173,23 @@ class ShortBoltFragment(fragments.BoltBase):
                         (x_right, half_h),
                         (x_right, 0.0),
                     ]
+                elif self.headshape == "flanged":
+                    # PC motherboard M3 style: wide base flange collar + rounded dome head
+                    flange_w = 0.15 * height
+                    x_flange = x_head + flange_w
+                    dome_half_h = 0.38 * height
+                    r_dome = dome_half_h
+                    arc_cx = x_right - r_dome
+                    flange_pts = [
+                        (x_head, half_h),
+                        (x_flange, half_h),
+                        (x_flange, dome_half_h),
+                    ]
+                    if arc_cx > x_flange + 1e-4:
+                        flange_pts.append((arc_cx, dome_half_h))
+                    Polyline(_dedupe_points([*thread_lines, *flange_pts]))
+                    CenterArc((arc_cx, 0.0), r_dome, 0.0, 90.0)
+                    head_pts = None
                 elif self.headshape == "round":
                     # Semicircular dome head (clamped safely to head_w)
                     r_dome = min(half_h, head_w)
@@ -183,6 +224,12 @@ class ShortBoltFragment(fragments.BoltBase):
                 if self.headshape == "countersunk":
                     cx = x_head + head_w * 0.62
                     cut_r = min(head_w * 0.28, height * 0.28)
+                elif self.headshape == "flanged":
+                    cx = x_head + 0.32 * height
+                    cut_r = 0.21 * height
+                elif self.headshape == "round":
+                    cx = x_head + head_w * 0.44
+                    cut_r = min(head_w, height) * 0.34
                 else:
                     cx = x_head + head_w / 2.0
                     cut_r = min(head_w, height) * 0.36
