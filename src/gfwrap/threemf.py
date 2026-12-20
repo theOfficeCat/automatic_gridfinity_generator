@@ -77,9 +77,11 @@ def _fmt_float(value: float) -> str:
 
 
 def shape_to_mesh(shape, tolerance: float = 0.05, angular_tolerance: float = 0.1) -> MeshData:
-    """Tessellate a build123d Shape/Solid/Compound into a MeshData."""
+    """Tessellate a build123d Shape/Solid/Compound into a watertight, welded MeshData."""
     vertices: list[tuple[float, float, float]] = []
     triangles: list[tuple[int, int, int]] = []
+    vertex_map: dict[tuple[float, float, float], int] = {}
+    seen_tris: set[tuple[int, int, int]] = set()
 
     if shape is None:
         return MeshData()
@@ -103,14 +105,30 @@ def shape_to_mesh(shape, tolerance: float = 0.05, angular_tolerance: float = 0.1
         if not verts or not tris:
             continue
 
-        offset = len(vertices)
+        # Weld coincident vertices across B-Rep faces so the resulting 3MF mesh
+        # is watertight/manifold (prevents slicer auto-repair from filling holes).
+        local_to_welded: list[int] = []
         for v in verts:
-            vertices.append((float(v.X), float(v.Y), float(v.Z)))
+            vx, vy, vz = float(v.X), float(v.Y), float(v.Z)
+            key = (round(vx, 4), round(vy, 4), round(vz, 4))
+            idx = vertex_map.get(key)
+            if idx is None:
+                idx = len(vertices)
+                vertex_map[key] = idx
+                vertices.append((vx, vy, vz))
+            local_to_welded.append(idx)
+
         for tri in tris:
-            i0, i1, i2 = int(tri[0]), int(tri[1]), int(tri[2])
+            i0 = local_to_welded[int(tri[0])]
+            i1 = local_to_welded[int(tri[1])]
+            i2 = local_to_welded[int(tri[2])]
             if i0 == i1 or i1 == i2 or i0 == i2:
                 continue
-            triangles.append((offset + i0, offset + i1, offset + i2))
+            tri_tuple = (i0, i1, i2)
+            if tri_tuple in seen_tris:
+                continue
+            seen_tris.add(tri_tuple)
+            triangles.append(tri_tuple)
 
     return MeshData(vertices=vertices, triangles=triangles)
 

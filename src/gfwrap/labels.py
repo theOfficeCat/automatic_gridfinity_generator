@@ -68,7 +68,7 @@ class LabelBatchConfig(BaseModel):
     output_format: Literal["3mf", "stl"] = "3mf"
     plate_gap_mm: float = Field(default=4.0, ge=0.0, le=50.0)
     plate_max_width_mm: float = Field(default=200.0, ge=40.0, le=500.0)
-    tessellation_tolerance: float = Field(default=0.05, gt=0.005, le=0.5)
+    tessellation_tolerance: float = Field(default=0.015, gt=0.005, le=0.5)
 
 
 @dataclass

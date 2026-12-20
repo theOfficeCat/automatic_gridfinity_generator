@@ -6,6 +6,24 @@ from gfwrap.labels import LabelBatchConfig, generate_label_batch, render_label_s
 from gfwrap.threemf import NS_3MF
 
 
+def _assert_3mf_manifold(path: Path) -> None:
+    import lib3mf
+
+    wrapper = lib3mf.get_wrapper()
+    model = wrapper.CreateModel()
+    reader = model.QueryReader("3mf")
+    reader.ReadFromBuffer(list(path.read_bytes()))
+    it = model.GetMeshObjects()
+    count = 0
+    while it.MoveNext():
+        mesh = it.GetCurrentMeshObject()
+        count += 1
+        assert mesh.IsManifoldAndOriented(), (
+            f"Mesh '{mesh.GetName()}' in {path.name} is not manifold and oriented"
+        )
+    assert count > 0, f"No mesh objects found in {path.name}"
+
+
 def _inspect_3mf_parts(path: Path) -> tuple[list[tuple[str, str]], dict[str, int]]:
     with zipfile.ZipFile(path, "r") as zf:
         root = ET.fromstring(zf.read("3D/3dmodel.model"))
@@ -45,6 +63,7 @@ def test_labels_3mf_embedded_black_white(tmp_path: Path):
         assert bases == [("Black", "#000000FF"), ("White", "#FFFFFFFF")]
         assert tris.get("Body", 0) > 0
         assert tris.get("Text", 0) > 0
+        _assert_3mf_manifold(f.path)
 
 
 def test_labels_3mf_embossed(tmp_path: Path):
@@ -60,6 +79,7 @@ def test_labels_3mf_embossed(tmp_path: Path):
     assert bases == [("Black", "#000000FF"), ("White", "#FFFFFFFF")]
     assert tris["Body"] > 0
     assert tris["Text"] > 0
+    _assert_3mf_manifold(result.plate_file.path)
 
 
 def test_labels_stl_embedded_exports_body_and_text(tmp_path: Path):
@@ -137,7 +157,11 @@ def test_shortbolt_is_compact_and_yields_larger_text():
 
 def test_shortbolt_3mf_has_socket_cutout_hole(tmp_path: Path):
     cfg = LabelBatchConfig(
-        labels=["{sbolt(hex)} M3×20"],
+        labels=[
+            "{sbolt(hex)} M3×20",
+            "{sbolt(countersunk,hex)} M3x20",
+            "{sbolt(round,hex)} M3x20",
+        ],
         cullenect_version="v2.0.0",
         style="embedded",
         depth_mm=0.4,
@@ -148,16 +172,18 @@ def test_shortbolt_3mf_has_socket_cutout_hole(tmp_path: Path):
     bases, tris = _inspect_3mf_parts(result.plate_file.path)
     assert bases == [("Black", "#000000FF"), ("White", "#FFFFFFFF")]
     assert tris["Body"] > 0 and tris["Text"] > 0
+    for f in result.files:
+        _assert_3mf_manifold(f.path)
 
     # Verify the rendered 2D sketch actually contains an inner wire (hex socket hole)
-    from build123d import Vector
     from gflabel import fragments
     from gfwrap.labels import _build_render_options
 
     opts = _build_render_options(cfg)
-    sk = fragments.fragment_from_spec("sbolt(hex)").render(9.0, 20.0, opts)
-    assert len(sk.faces()) == 1
-    assert len(sk.faces()[0].inner_wires()) == 1
+    for spec in ("sbolt(hex)", "sbolt(countersunk,hex)", "sbolt(round,hex)"):
+        sk = fragments.fragment_from_spec(spec).render(9.0, 20.0, opts)
+        assert len(sk.faces()) == 1
+        assert len(sk.faces()[0].inner_wires()) == 1
 
 
 def test_shortbolt_flanged_3mf_and_hole(tmp_path: Path):
@@ -173,6 +199,7 @@ def test_shortbolt_flanged_3mf_and_hole(tmp_path: Path):
     bases, tris = _inspect_3mf_parts(result.plate_file.path)
     assert bases == [("Black", "#000000FF"), ("White", "#FFFFFFFF")]
     assert tris["Body"] > 0 and tris["Text"] > 0
+    _assert_3mf_manifold(result.plate_file.path)
 
     from gflabel import fragments
     from gfwrap.labels import _build_render_options

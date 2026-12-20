@@ -126,6 +126,10 @@ class ShortBoltFragment(fragments.BoltBase):
             head_w = 0.66 * height
             body_w = 0.42 * height
             width = head_w + body_w  # 1.08 * height
+        elif self.headshape == "countersunk":
+            head_w = 0.68 * height
+            body_w = 0.38 * height
+            width = head_w + body_w  # 1.06 * height
         else:
             width = 1.05 * height
             head_w = 0.62 * height
@@ -222,14 +226,14 @@ class ShortBoltFragment(fragments.BoltBase):
             drives = sorted(self.drives)
             if drives:
                 if self.headshape == "countersunk":
-                    cx = x_head + head_w * 0.62
-                    cut_r = min(head_w * 0.28, height * 0.28)
+                    cx = x_head + head_w * 0.52
+                    cut_r = min(head_w * 0.28, height * 0.21)
                 elif self.headshape == "flanged":
                     cx = x_head + 0.32 * height
                     cut_r = 0.21 * height
                 elif self.headshape == "round":
-                    cx = x_head + head_w * 0.44
-                    cut_r = min(head_w, height) * 0.34
+                    cx = x_head + head_w * 0.45
+                    cut_r = min(head_w, height) * 0.31
                 else:
                     cx = x_head + head_w / 2.0
                     cut_r = min(head_w, height) * 0.36
