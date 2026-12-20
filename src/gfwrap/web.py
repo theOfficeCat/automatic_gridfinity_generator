@@ -16,6 +16,13 @@ from gflabel import fragments
 from pydantic import BaseModel
 
 from . import __version__
+from .baseplates import (
+    PRINTER_PRESETS,
+    BaseplateConfig,
+    generate_baseplate_batch,
+    plan_baseplate,
+    render_plan_svg,
+)
 from .bins import BinBatchConfig, detect_openscad, generate_bin_batch
 from .labels import (
     LabelBatchConfig,
@@ -173,6 +180,54 @@ def create_app(output_root: Path | None = None) -> FastAPI:
             "batch_id": result.batch_id,
             "output_dir": str(result.output_dir),
             "warnings": result.warnings,
+            "zip_url": f"/api/download/{result.batch_id}/{result.zip_file.name}",
+            "zip_name": result.zip_file.name,
+            "files": [
+                {
+                    "name": f.name,
+                    "kind": f.kind,
+                    "url": f"/api/download/{result.batch_id}/{f.name}",
+                    "size_bytes": f.path.stat().st_size,
+                }
+                for f in result.files
+            ],
+        }
+
+    @app.get("/api/printers")
+    async def printers() -> dict:
+        return {"default": "bambu_a1", "printers": PRINTER_PRESETS}
+
+    @app.post("/api/baseplates/plan")
+    async def baseplates_plan(config: BaseplateConfig) -> dict:
+        try:
+            plan = plan_baseplate(config)
+            svg = render_plan_svg(plan)
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        except Exception as exc:
+            logger.exception("Baseplate planning failed")
+            raise HTTPException(status_code=500, detail=f"Planning failed: {exc}") from exc
+        return {"plan": plan.model_dump(), "svg": svg}
+
+    @app.post("/api/baseplates/generate")
+    async def generate_baseplates_endpoint(config: BaseplateConfig) -> dict:
+        try:
+            result = await asyncio.to_thread(
+                generate_baseplate_batch, config, app.state.output_root
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        except RuntimeError as exc:
+            raise HTTPException(status_code=500, detail=str(exc)) from exc
+        except Exception as exc:
+            logger.exception("Baseplate generation failed")
+            raise HTTPException(status_code=500, detail=f"Baseplate generation failed: {exc}") from exc
+
+        return {
+            "batch_id": result.batch_id,
+            "output_dir": str(result.output_dir),
+            "warnings": result.warnings,
+            "plan": result.plan.model_dump(),
             "zip_url": f"/api/download/{result.batch_id}/{result.zip_file.name}",
             "zip_name": result.zip_file.name,
             "files": [

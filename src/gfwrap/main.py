@@ -8,6 +8,7 @@ from pathlib import Path
 
 import uvicorn
 
+from .baseplates import BaseplateConfig, generate_baseplate_batch
 from .bins import BinBatchConfig, parse_bin_shorthand, generate_bin_batch
 from .labels import LabelBatchConfig, generate_label_batch
 from .web import DEFAULT_OUTPUT_DIR, create_app
@@ -91,6 +92,42 @@ def _cmd_bins(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_baseplates(args: argparse.Namespace) -> int:
+    config = BaseplateConfig(
+        printer=args.printer,
+        custom_bed_x_mm=args.bed_x,
+        custom_bed_y_mm=args.bed_y,
+        bed_margin_mm=args.bed_margin,
+        area_x_mm=args.area_x_mm,
+        area_y_mm=args.area_y_mm,
+        clearance_mm=args.clearance,
+        align_x=args.align_x,
+        align_y=args.align_y,
+        output_format=args.format,
+        connector_type=args.connector,
+        connector_position=args.connector_position,
+        connector_tolerance=args.connector_tolerance,
+        include_connectors_file=not args.no_connectors_file,
+        enable_magnets=args.magnets,
+        corner_screws=args.corner_screws,
+        center_screw=args.center_screw,
+        enable_weight=args.weight,
+        remove_bottom_taper=args.remove_bottom_taper,
+    )
+    out_root = Path(args.output_dir).resolve() if args.output_dir else DEFAULT_OUTPUT_DIR
+    result = generate_baseplate_batch(config, out_root)
+    for w in result.warnings:
+        print(f"WARNING: {w}", file=sys.stderr)
+    p = result.plan
+    print(
+        f"Planned {p.total_tiles} tiles ({p.unique_tile_count} unique) "
+        f"on {p.printer_name}; connectors: {p.connectors.total_count}"
+    )
+    print(f"Generated files in {result.output_dir}")
+    print(f"ZIP: {result.zip_file.path}")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="gfwrap",
@@ -159,6 +196,33 @@ def build_parser() -> argparse.ArgumentParser:
     p_bin.add_argument("--fingerslide", choices=["none", "rounded", "chamfered"], default="none")
     p_bin.add_argument("--output-dir", default=None)
     p_bin.set_defaults(func=_cmd_bins)
+
+    p_bp = sub.add_parser("baseplates", help="Plan and generate tiled Gridfinity baseplates.")
+    p_bp.add_argument("area_x_mm", type=float, help="Installation width in mm.")
+    p_bp.add_argument("area_y_mm", type=float, help="Installation depth in mm.")
+    p_bp.add_argument("--printer", default="bambu_a1")
+    p_bp.add_argument("--bed-x", type=float, default=256.0)
+    p_bp.add_argument("--bed-y", type=float, default=256.0)
+    p_bp.add_argument("--bed-margin", type=float, default=4.0)
+    p_bp.add_argument("--clearance", type=float, default=0.0)
+    p_bp.add_argument("--align-x", choices=["near", "center", "far"], default="near")
+    p_bp.add_argument("--align-y", choices=["near", "center", "far"], default="near")
+    p_bp.add_argument("--format", choices=["3mf", "stl"], default="3mf")
+    p_bp.add_argument("--connector", choices=["clip", "butterfly", "filament", "none"], default="clip")
+    p_bp.add_argument(
+        "--connector-position",
+        choices=["center_wall", "intersection", "both"],
+        default="center_wall",
+    )
+    p_bp.add_argument("--connector-tolerance", type=float, default=0.1)
+    p_bp.add_argument("--no-connectors-file", action="store_true")
+    p_bp.add_argument("--magnets", action="store_true")
+    p_bp.add_argument("--corner-screws", action="store_true")
+    p_bp.add_argument("--center-screw", action="store_true")
+    p_bp.add_argument("--weight", action="store_true")
+    p_bp.add_argument("--remove-bottom-taper", action="store_true")
+    p_bp.add_argument("--output-dir", default=None)
+    p_bp.set_defaults(func=_cmd_baseplates)
 
     return parser
 

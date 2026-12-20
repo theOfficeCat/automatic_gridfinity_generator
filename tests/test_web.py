@@ -14,7 +14,30 @@ def test_web_ui_and_api(tmp_path: Path):
     assert "Gridfinity Cullenect Wrapper" in r_idx.text
     assert "gfwrap_label_prefs_v1" in r_idx.text
     assert "gfwrap_bin_prefs_v1" in r_idx.text
+    assert "gfwrap_baseplate_prefs_v1" in r_idx.text
     assert "gfwrap_active_tab_v1" in r_idx.text
+
+    # Printers & baseplates endpoints
+    r_pr = client.get("/api/printers")
+    assert r_pr.status_code == 200
+    assert r_pr.json()["default"] == "bambu_a1"
+
+    r_plan = client.post(
+        "/api/baseplates/plan",
+        json={"printer": "bambu_a1", "area_x_mm": 500, "area_y_mm": 400},
+    )
+    assert r_plan.status_code == 200
+    plan_data = r_plan.json()
+    assert plan_data["plan"]["total_tiles"] == 4
+    assert plan_data["plan"]["connectors"]["total_count"] == 20
+    assert "<svg" in plan_data["svg"]
+
+    r_bp = client.post(
+        "/api/baseplates/generate",
+        json={"printer": "bambu_a1", "area_x_mm": 300, "area_y_mm": 100, "output_format": "3mf"},
+    )
+    assert r_bp.status_code == 200
+    assert any(f["name"].startswith("connectors_clip_") for f in r_bp.json()["files"])
 
     r_status = client.get("/api/status")
     assert r_status.status_code == 200

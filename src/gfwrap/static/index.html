@@ -391,6 +391,7 @@
     <div class="tabs">
       <button class="tab-btn active" data-tab="labels">Cullenect Labels</button>
       <button class="tab-btn" data-tab="bins">Gridfinity Extended Bins</button>
+      <button class="tab-btn" data-tab="baseplates">Baseplates</button>
     </div>
 
     <!-- LABELS PANEL -->
@@ -724,6 +725,187 @@
         </div>
       </div>
     </section>
+
+    <!-- BASEPLATES PANEL -->
+    <section class="panel" id="panel-baseplates">
+      <div class="grid">
+        <div>
+          <div class="card">
+            <h2>
+              <span>Baseplate Settings</span>
+              <button type="button" class="btn btn-sm" id="bp-reset">Reset</button>
+            </h2>
+            <div class="form-grid">
+              <div class="field full">
+                <label for="bp-format">Output Format</label>
+                <select id="bp-format">
+                  <option value="3mf">3MF</option>
+                  <option value="stl">STL</option>
+                </select>
+              </div>
+
+              <div class="field full">
+                <label for="bp-printer">Printer</label>
+                <select id="bp-printer">
+                  <option value="bambu_a1" selected>Bambu Lab A1 (256 × 256 mm)</option>
+                  <option value="bambu_a1_mini">Bambu Lab A1 mini (180 × 180 mm)</option>
+                  <option value="bambu_p1_x1">Bambu Lab P1S / P1P / X1C (256 × 256 mm)</option>
+                  <option value="bambu_h2d">Bambu Lab H2D (325 × 320 mm)</option>
+                  <option value="prusa_mk4">Prusa MK4 / MK4S / MK3S+ (250 × 210 mm)</option>
+                  <option value="prusa_core_one">Prusa CORE One (250 × 220 mm)</option>
+                  <option value="prusa_mini">Prusa MINI+ (180 × 180 mm)</option>
+                  <option value="prusa_xl">Prusa XL (360 × 360 mm)</option>
+                  <option value="ender3">Creality Ender-3 (220 × 220 mm)</option>
+                  <option value="voron_300">Voron 2.4 / Trident 300 (300 × 300 mm)</option>
+                  <option value="voron_350">Voron 2.4 / Trident 350 (350 × 350 mm)</option>
+                  <option value="custom">Custom bed size</option>
+                </select>
+              </div>
+
+              <div class="field" id="bp-custom-x-field" style="display:none;">
+                <label for="bp-bed-x">Bed Width X (mm)</label>
+                <input type="number" id="bp-bed-x" value="256" min="50" max="1000" step="1" />
+              </div>
+
+              <div class="field" id="bp-custom-y-field" style="display:none;">
+                <label for="bp-bed-y">Bed Depth Y (mm)</label>
+                <input type="number" id="bp-bed-y" value="256" min="50" max="1000" step="1" />
+              </div>
+
+              <div class="field">
+                <label for="bp-area-x">Area Width X (mm)</label>
+                <input type="number" id="bp-area-x" value="500" min="25" max="3000" step="1" />
+              </div>
+
+              <div class="field">
+                <label for="bp-area-y">Area Depth Y (mm)</label>
+                <input type="number" id="bp-area-y" value="400" min="25" max="3000" step="1" />
+              </div>
+
+              <div class="field">
+                <label for="bp-clearance">Drawer Clearance (mm)</label>
+                <input type="number" id="bp-clearance" value="0" min="0" max="20" step="0.5" />
+              </div>
+
+              <div class="field">
+                <label for="bp-margin">Bed Safety Margin (mm)</label>
+                <input type="number" id="bp-margin" value="4" min="0" max="50" step="1" />
+              </div>
+
+              <div class="field">
+                <label for="bp-align-x">Partial Edge X</label>
+                <select id="bp-align-x">
+                  <option value="near">Right edge (near)</option>
+                  <option value="center">Split both sides (center)</option>
+                  <option value="far">Left edge (far)</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="bp-align-y">Partial Edge Y</label>
+                <select id="bp-align-y">
+                  <option value="near">Back edge (near)</option>
+                  <option value="center">Split both sides (center)</option>
+                  <option value="far">Front edge (far)</option>
+                </select>
+              </div>
+
+              <div class="field full">
+                <label for="bp-connector">Joint / Connector Type</label>
+                <select id="bp-connector">
+                  <option value="clip" selected>Gridfinity Clips (recommended)</option>
+                  <option value="butterfly">Butterfly Connectors (experimental)</option>
+                  <option value="filament">Filament Pins (experimental)</option>
+                  <option value="none">None (loose tiles)</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="bp-conn-pos">Joint Position</label>
+                <select id="bp-conn-pos">
+                  <option value="center_wall" selected>Center wall</option>
+                  <option value="intersection">Intersections</option>
+                  <option value="both">Both</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="bp-conn-tol">Joint Tolerance (mm)</label>
+                <input type="number" id="bp-conn-tol" value="0.1" min="0" max="0.5" step="0.05" />
+              </div>
+            </div>
+
+            <div class="checkbox-row">
+              <input type="checkbox" id="bp-include-conn" checked />
+              <label for="bp-include-conn" style="margin:0;color:var(--text);font-weight:500;">Generate ready-to-print connectors plate</label>
+            </div>
+            <div class="checkbox-row">
+              <input type="checkbox" id="bp-magnets" />
+              <label for="bp-magnets" style="margin:0;color:var(--text);font-weight:500;">Enable Magnet Holes (6.5×2.4mm)</label>
+            </div>
+            <div class="checkbox-row">
+              <input type="checkbox" id="bp-corner-screws" />
+              <label for="bp-corner-screws" style="margin:0;color:var(--text);font-weight:500;">Corner Screw Holes</label>
+            </div>
+            <div class="checkbox-row">
+              <input type="checkbox" id="bp-center-screw" />
+              <label for="bp-center-screw" style="margin:0;color:var(--text);font-weight:500;">Center Hold-Down Screw</label>
+            </div>
+            <div class="checkbox-row">
+              <input type="checkbox" id="bp-weight" />
+              <label for="bp-weight" style="margin:0;color:var(--text);font-weight:500;">Weight Cavity</label>
+            </div>
+            <div class="checkbox-row">
+              <input type="checkbox" id="bp-no-taper" />
+              <label for="bp-no-taper" style="margin:0;color:var(--text);font-weight:500;">Remove Bottom Taper</label>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="card">
+            <h2>
+              <span>Live Tile Layout Plan</span>
+              <span class="note" id="bp-summary" style="margin:0;"></span>
+            </h2>
+            <div class="preview-box" id="bp-svg-box" style="padding:10px;background:#faf9f6;">
+              <span class="note">Enter dimensions to preview the split plan.</span>
+            </div>
+            <div id="bp-plan-stats" class="toolbar" style="margin-top:10px;margin-bottom:4px;"></div>
+            <table class="bin-table" id="bp-tile-table" style="margin-top:8px;display:none;">
+              <thead>
+                <tr>
+                  <th style="width:64px;">Tile</th>
+                  <th>Size (mm)</th>
+                  <th>Grid</th>
+                  <th>Partial Edge</th>
+                  <th style="width:74px;">Print Qty</th>
+                </tr>
+              </thead>
+              <tbody id="bp-tile-rows"></tbody>
+            </table>
+            <div id="bp-plan-warnings"></div>
+            <div class="note">Shaded orange edge strips show partial-grid cells finished with a wall. Orange dots show joint/connector locations along seams.</div>
+
+            <div class="actions-row">
+              <button type="button" class="btn btn-primary" id="btn-gen-bp">Generate Baseplates</button>
+              <button type="button" class="btn" id="btn-refresh-bp">Refresh Plan</button>
+            </div>
+            <div id="bp-error" class="alert alert-err" style="display:none;"></div>
+          </div>
+
+          <div class="card" id="bp-results" style="display:none;">
+            <h2>Baseplate Downloads</h2>
+            <div id="bp-warnings"></div>
+            <div class="actions-row" style="margin-top:0;">
+              <a class="btn btn-primary" id="bp-dl-zip" href="#">Download All (.zip)</a>
+            </div>
+            <div class="note" style="margin-top:8px;">Saved to: <code id="bp-out-dir"></code></div>
+            <ul class="dl-list" id="bp-dl-list"></ul>
+          </div>
+        </div>
+      </div>
+    </section>
   </div>
 
   <dialog id="symbols-dialog">
@@ -740,6 +922,7 @@
   <script>
     const LABEL_STORAGE_KEY = "gfwrap_label_prefs_v1";
     const BIN_STORAGE_KEY = "gfwrap_bin_prefs_v1";
+    const BP_STORAGE_KEY = "gfwrap_baseplate_prefs_v1";
     const TAB_STORAGE_KEY = "gfwrap_active_tab_v1";
 
     function fmtBytes(bytes) {
@@ -750,7 +933,7 @@
 
     // Tabs
     function setActiveTab(tabName) {
-      const valid = (tabName === "bins") ? "bins" : "labels";
+      const valid = (tabName === "bins" || tabName === "baseplates") ? tabName : "labels";
       document.querySelectorAll(".tab-btn").forEach(b => {
         b.classList.toggle("active", b.dataset.tab === valid);
       });
@@ -1278,9 +1461,216 @@
       }
     });
 
+    // Baseplates tab & persistence
+    const bpPrefIds = [
+      "bp-format", "bp-printer", "bp-bed-x", "bp-bed-y", "bp-area-x", "bp-area-y",
+      "bp-clearance", "bp-margin", "bp-align-x", "bp-align-y", "bp-connector",
+      "bp-conn-pos", "bp-conn-tol", "bp-include-conn", "bp-magnets",
+      "bp-corner-screws", "bp-center-screw", "bp-weight", "bp-no-taper"
+    ];
+
+    function updateBpCustomFields() {
+      const isCustom = document.getElementById("bp-printer").value === "custom";
+      document.getElementById("bp-custom-x-field").style.display = isCustom ? "flex" : "none";
+      document.getElementById("bp-custom-y-field").style.display = isCustom ? "flex" : "none";
+    }
+
+    function saveBpPrefs() {
+      const prefs = {};
+      for (const id of bpPrefIds) {
+        const el = document.getElementById(id);
+        prefs[id] = el.type === "checkbox" ? el.checked : el.value;
+      }
+      try { localStorage.setItem(BP_STORAGE_KEY, JSON.stringify(prefs)); } catch {}
+      updateBpCustomFields();
+    }
+
+    function loadBpPrefs() {
+      try {
+        const raw = localStorage.getItem(BP_STORAGE_KEY);
+        if (raw) {
+          const prefs = JSON.parse(raw);
+          for (const id of bpPrefIds) {
+            if (!(id in prefs)) continue;
+            const el = document.getElementById(id);
+            if (el.type === "checkbox") el.checked = Boolean(prefs[id]);
+            else el.value = prefs[id];
+          }
+        }
+      } catch {}
+      updateBpCustomFields();
+    }
+
+    async function loadPrinters() {
+      try {
+        const res = await fetch("/api/printers");
+        const data = await res.json();
+        const sel = document.getElementById("bp-printer");
+        const current = sel.value || data.default;
+        sel.innerHTML = data.printers.map(p => {
+          const label = p.id === "custom"
+            ? p.name
+            : `${p.name} (${p.bed_x_mm} × ${p.bed_y_mm} mm)`;
+          return `<option value="${p.id}">${label}</option>`;
+        }).join("");
+        sel.value = Array.from(sel.options).some(o => o.value === current) ? current : data.default;
+        updateBpCustomFields();
+      } catch {}
+    }
+
+    function buildBpPayload() {
+      return {
+        printer: document.getElementById("bp-printer").value,
+        custom_bed_x_mm: parseFloat(document.getElementById("bp-bed-x").value) || 256,
+        custom_bed_y_mm: parseFloat(document.getElementById("bp-bed-y").value) || 256,
+        bed_margin_mm: parseFloat(document.getElementById("bp-margin").value) || 0,
+        area_x_mm: parseFloat(document.getElementById("bp-area-x").value) || 500,
+        area_y_mm: parseFloat(document.getElementById("bp-area-y").value) || 400,
+        clearance_mm: parseFloat(document.getElementById("bp-clearance").value) || 0,
+        align_x: document.getElementById("bp-align-x").value,
+        align_y: document.getElementById("bp-align-y").value,
+        output_format: document.getElementById("bp-format").value,
+        connector_type: document.getElementById("bp-connector").value,
+        connector_position: document.getElementById("bp-conn-pos").value,
+        connector_tolerance: parseFloat(document.getElementById("bp-conn-tol").value) || 0.1,
+        include_connectors_file: document.getElementById("bp-include-conn").checked,
+        enable_magnets: document.getElementById("bp-magnets").checked,
+        corner_screws: document.getElementById("bp-corner-screws").checked,
+        center_screw: document.getElementById("bp-center-screw").checked,
+        enable_weight: document.getElementById("bp-weight").checked,
+        remove_bottom_taper: document.getElementById("bp-no-taper").checked,
+      };
+    }
+
+    let bpPlanTimer = null;
+    function scheduleBpPlan() {
+      clearTimeout(bpPlanTimer);
+      bpPlanTimer = setTimeout(runBpPlan, 300);
+    }
+
+    async function runBpPlan() {
+      const box = document.getElementById("bp-svg-box");
+      const stats = document.getElementById("bp-plan-stats");
+      const tbl = document.getElementById("bp-tile-table");
+      const rows = document.getElementById("bp-tile-rows");
+      const summary = document.getElementById("bp-summary");
+      const warns = document.getElementById("bp-plan-warnings");
+      try {
+        const res = await fetch("/api/baseplates/plan", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(buildBpPayload()),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          box.innerHTML = `<span class="note" style="color:#b42318;">${data.detail || "Invalid dimensions"}</span>`;
+          stats.innerHTML = "";
+          tbl.style.display = "none";
+          return;
+        }
+        const p = data.plan;
+        box.innerHTML = data.svg;
+        summary.textContent = `${p.nx}×${p.ny} = ${p.total_tiles} print${p.total_tiles === 1 ? "" : "s"} (${p.unique_tile_count} unique)`;
+        stats.innerHTML = [
+          `<span class="chip">Grid: ${p.full_cells_x}×${p.full_cells_y}U</span>`,
+          p.partial_x_mm > 0 ? `<span class="chip">Partial X: ${p.partial_x_mm} mm</span>` : "",
+          p.partial_y_mm > 0 ? `<span class="chip">Partial Y: ${p.partial_y_mm} mm</span>` : "",
+          `<span class="chip">Joints: ${p.connectors.total_count} (${p.connectors.connector_type})</span>`,
+          p.bed_rotated ? `<span class="chip">Bed auto-rotated 90°</span>` : "",
+        ].filter(Boolean).join("");
+        rows.innerHTML = p.unique_tiles.map(u => {
+          const part = (u.partial_x_mm || u.partial_y_mm)
+            ? `${u.partial_x_mm || 0}×${u.partial_y_mm || 0} mm`
+            : "None";
+          return `
+            <tr>
+              <td><strong>Tile ${u.code}</strong></td>
+              <td>${u.width_mm} × ${u.depth_mm}</td>
+              <td>${u.full_x}×${u.full_y}U</td>
+              <td>${part}</td>
+              <td><strong>×${u.quantity}</strong></td>
+            </tr>
+          `;
+        }).join("");
+        tbl.style.display = "table";
+        warns.innerHTML = (p.warnings || [])
+          .map(w => `<div class="alert alert-warn" style="margin-top:8px;">${w}</div>`).join("");
+      } catch {
+        box.innerHTML = '<span class="note" style="color:#b42318;">Plan request failed.</span>';
+      }
+    }
+
+    bpPrefIds.forEach(id => {
+      const el = document.getElementById(id);
+      el.addEventListener("input", () => { saveBpPrefs(); scheduleBpPlan(); });
+      el.addEventListener("change", () => { saveBpPrefs(); scheduleBpPlan(); });
+    });
+
+    document.getElementById("bp-reset").addEventListener("click", () => {
+      document.getElementById("bp-format").value = "3mf";
+      document.getElementById("bp-printer").value = "bambu_a1";
+      document.getElementById("bp-bed-x").value = "256";
+      document.getElementById("bp-bed-y").value = "256";
+      document.getElementById("bp-area-x").value = "500";
+      document.getElementById("bp-area-y").value = "400";
+      document.getElementById("bp-clearance").value = "0";
+      document.getElementById("bp-margin").value = "4";
+      document.getElementById("bp-align-x").value = "near";
+      document.getElementById("bp-align-y").value = "near";
+      document.getElementById("bp-connector").value = "clip";
+      document.getElementById("bp-conn-pos").value = "center_wall";
+      document.getElementById("bp-conn-tol").value = "0.1";
+      document.getElementById("bp-include-conn").checked = true;
+      document.getElementById("bp-magnets").checked = false;
+      document.getElementById("bp-corner-screws").checked = false;
+      document.getElementById("bp-center-screw").checked = false;
+      document.getElementById("bp-weight").checked = false;
+      document.getElementById("bp-no-taper").checked = false;
+      saveBpPrefs();
+      runBpPlan();
+    });
+
+    document.getElementById("btn-refresh-bp").addEventListener("click", runBpPlan);
+    document.getElementById("btn-gen-bp").addEventListener("click", async () => {
+      saveBpPrefs();
+      const errBox = document.getElementById("bp-error");
+      const btn = document.getElementById("btn-gen-bp");
+      errBox.style.display = "none";
+      btn.disabled = true;
+      btn.textContent = "Generating (OpenSCAD)...";
+      try {
+        const res = await fetch("/api/baseplates/generate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(buildBpPayload()),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Baseplate generation failed.");
+        document.getElementById("bp-results").style.display = "block";
+        document.getElementById("bp-dl-zip").href = data.zip_url;
+        document.getElementById("bp-out-dir").textContent = data.output_dir;
+        document.getElementById("bp-warnings").innerHTML = (data.warnings || [])
+          .map(w => `<div class="alert alert-warn" style="margin-bottom:10px;">${w}</div>`).join("");
+        document.getElementById("bp-dl-list").innerHTML = data.files.map(f => `
+          <li>
+            <span>${f.name} <span class="meta">(${f.kind} · ${fmtBytes(f.size_bytes)})</span></span>
+            <a class="btn btn-sm" href="${f.url}">Download</a>
+          </li>
+        `).join("");
+      } catch (e) {
+        errBox.textContent = e.message;
+        errBox.style.display = "block";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Generate Baseplates";
+      }
+    });
+
     // Init
     loadLabelPrefs();
     loadBinPrefs();
+    loadBpPrefs();
+    loadPrinters().then(runBpPlan);
     try {
       const savedTab = localStorage.getItem(TAB_STORAGE_KEY);
       if (savedTab) setActiveTab(savedTab);

@@ -10,6 +10,9 @@ Local web UI and CLI batch generator for:
 - **Gridfinity Extended bins** (powered by [`gridfinity_extended_openscad`](https://github.com/ostat/gridfinity_extended_openscad) and OpenSCAD snapshot with Manifold backend):
   - Pre-configured with `label_style="cullenect"` (Cullenect click labels V2).
   - Outputs **3MF** or **STL** (individual files + `batch.zip`).
+- **Tiled Gridfinity Baseplates** (powered by `gridfinity_baseplate.scad`):
+  - Select your printer bed (default **Bambu Lab A1**, `256 × 256 mm`) and installation dimensions in mm.
+  - Automatically splits into the **fewest balanced tiles**, deduplicates identical tiles (`×N`), fills partial edge cells with a wall (`oversize_method="fill"`), cuts matching **joint/connector** sockets along internal seams (default Gridfinity Clips), and exports a ready-to-print connectors plate + `layout_plan.txt` + `batch.zip`.
 
 ## Quick Start
 
