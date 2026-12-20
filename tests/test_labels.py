@@ -83,3 +83,72 @@ def test_label_svg_preview():
     svg = render_label_svg(r"{head(hex)} {bolt(12)}\nM3x12", cfg)
     assert "<svg" in svg
     assert "</svg>" in svg
+
+
+def test_shortbolt_variants_and_preview():
+    variants = [
+        "{sbolt(hex)} M3×20",
+        "{sbolt(+)} M3×12",
+        "{sbolt(torx)} M4×10",
+        "{sbolt(countersunk,hex)} M3×8",
+        "{sbolt(socket,hex,flip)} M5×16",
+        "{sbolt(round,-,tapping)} M3×10",
+    ]
+    cfg = LabelBatchConfig(labels=variants)
+    for text in variants:
+        svg = render_label_svg(text, cfg)
+        assert "<svg" in svg and "</svg>" in svg
+
+
+def test_shortbolt_is_compact_and_yields_larger_text():
+    from build123d import Vector
+    from gflabel import fragments
+    from gflabel.label import render_divided_label
+    from gfwrap.labels import _build_render_options
+
+    cfg = LabelBatchConfig(labels=["M3x20"])
+    opts = _build_render_options(cfg)
+    area = Vector(36.0, 11.0)
+
+    sbolt = fragments.fragment_from_spec("sbolt(hex)").render(8.0, 20.0, opts)
+    cbolt = fragments.fragment_from_spec("cullbolt(hex)").render(8.0, 20.0, opts)
+    assert sbolt.bounding_box().size.X < cbolt.bounding_box().size.X
+
+    sk_short = render_divided_label(["{sbolt(hex)} M3x20"], area, 1, opts)
+    sk_old = render_divided_label(["{cullbolt} {head(hex)} M3x20"], area, 1, opts)
+
+    def _rightmost_text_height(sketch):
+        # Measure the tallest glyphs on the right half (where "M3x20" sits)
+        right_faces = [f for f in sketch.faces() if f.bounding_box().center().X > 2.0]
+        assert right_faces
+        return max(f.bounding_box().max.Y for f in right_faces) - min(
+            f.bounding_box().min.Y for f in right_faces
+        )
+
+    assert _rightmost_text_height(sk_short) > _rightmost_text_height(sk_old) * 1.25
+
+
+def test_shortbolt_3mf_has_socket_cutout_hole(tmp_path: Path):
+    cfg = LabelBatchConfig(
+        labels=["{sbolt(hex)} M3×20"],
+        cullenect_version="v2.0.0",
+        style="embedded",
+        depth_mm=0.4,
+        output_format="3mf",
+    )
+    result = generate_label_batch(cfg, tmp_path)
+    assert result.plate_file is not None
+    bases, tris = _inspect_3mf_parts(result.plate_file.path)
+    assert bases == [("Black", "#000000FF"), ("White", "#FFFFFFFF")]
+    assert tris["Body"] > 0 and tris["Text"] > 0
+
+    # Verify the rendered 2D sketch actually contains an inner wire (hex socket hole)
+    from build123d import Vector
+    from gflabel import fragments
+    from gfwrap.labels import _build_render_options
+
+    opts = _build_render_options(cfg)
+    sk = fragments.fragment_from_spec("sbolt(hex)").render(9.0, 20.0, opts)
+    assert len(sk.faces()) == 1
+    assert len(sk.faces()[0].inner_wires()) == 1
+

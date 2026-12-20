@@ -25,6 +25,7 @@ from gflabel.options import FontOptions, RenderOptions
 from gflabel.util import unit_registry
 from pydantic import BaseModel, Field
 
+from . import custom_fragments  # noqa: F401 - registers {sbolt} / {shortbolt}
 from .threemf import (
     AssemblyItem,
     MaterialSpec,

@@ -508,19 +508,18 @@
               <button type="button" class="btn btn-sm" id="btn-open-symbols">Symbols...</button>
             </h2>
             <div class="toolbar">
-              <button type="button" class="chip" data-insert="{bolt(12)}">{bolt(12)}</button>
-              <button type="button" class="chip" data-insert="{head(hex)}">{head(hex)}</button>
-              <button type="button" class="chip" data-insert="{head(+)}">{head(+)}</button>
-              <button type="button" class="chip" data-insert="{head(torx)}">{head(torx)}</button>
+              <button type="button" class="chip" data-insert="{sbolt(hex)}">{sbolt(hex)}</button>
+              <button type="button" class="chip" data-insert="{sbolt(+)}">{sbolt(+)}</button>
+              <button type="button" class="chip" data-insert="{sbolt(torx)}">{sbolt(torx)}</button>
+              <button type="button" class="chip" data-insert="{sbolt(-)}">{sbolt(-)}</button>
+              <button type="button" class="chip" data-insert="{sbolt(countersunk,hex)}">{sbolt(countersunk,hex)}</button>
               <button type="button" class="chip" data-insert="{nut}">{nut}</button>
               <button type="button" class="chip" data-insert="{washer}">{washer}</button>
-              <button type="button" class="chip" data-insert="{cullbolt(+)}">{cullbolt(+)}</button>
               <button type="button" class="chip" data-insert="{|}">{|}</button>
               <button type="button" class="chip" data-insert="\n">\n (line break)</button>
             </div>
-            <textarea id="lbl-input" rows="8" placeholder="M3x8&#10;M3x12&#10;{head(hex)} {bolt(16)}\nM3x16">M3x8
-M3x12
-{head(hex)} {bolt(16)}\nM3x16
+            <textarea id="lbl-input" rows="8" placeholder="M3x8&#10;M3x12&#10;{sbolt(hex)} M3×20">{sbolt(hex)} M3×20
+{sbolt(+)} M3×12
 {nut} M3
 {washer} M3</textarea>
             <div class="note">Use <code>\n</code> inside a line for two-line labels. Click any line to update the preview below.</div>
