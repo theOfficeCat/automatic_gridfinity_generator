@@ -562,7 +562,10 @@ M3x12
       <div class="grid">
         <div>
           <div class="card">
-            <h2>Shared Bin Settings</h2>
+            <h2>
+              <span>Shared Bin Settings</span>
+              <button type="button" class="btn btn-sm" id="bin-reset">Reset</button>
+            </h2>
             <div class="form-grid">
               <div class="field full">
                 <label for="bin-format">Output Format</label>
@@ -734,7 +737,9 @@ M3x12
   </dialog>
 
   <script>
-    const STORAGE_KEY = "gfwrap_label_prefs_v1";
+    const LABEL_STORAGE_KEY = "gfwrap_label_prefs_v1";
+    const BIN_STORAGE_KEY = "gfwrap_bin_prefs_v1";
+    const TAB_STORAGE_KEY = "gfwrap_active_tab_v1";
 
     function fmtBytes(bytes) {
       if (bytes < 1024) return bytes + " B";
@@ -743,13 +748,19 @@ M3x12
     }
 
     // Tabs
-    document.querySelectorAll(".tab-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-        document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
-        btn.classList.add("active");
-        document.getElementById("panel-" + btn.dataset.tab).classList.add("active");
+    function setActiveTab(tabName) {
+      const valid = (tabName === "bins") ? "bins" : "labels";
+      document.querySelectorAll(".tab-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.tab === valid);
       });
+      document.querySelectorAll(".panel").forEach(p => {
+        p.classList.toggle("active", p.id === "panel-" + valid);
+      });
+      try { localStorage.setItem(TAB_STORAGE_KEY, valid); } catch {}
+    }
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => setActiveTab(btn.dataset.tab));
     });
 
     // Engine status
@@ -774,11 +785,11 @@ M3x12
     function bindColor(pickerId, hexId) {
       const p = document.getElementById(pickerId);
       const h = document.getElementById(hexId);
-      p.addEventListener("input", () => { h.value = p.value.toUpperCase(); savePrefs(); schedulePreview(); });
+      p.addEventListener("input", () => { h.value = p.value.toUpperCase(); saveLabelPrefs(); schedulePreview(); });
       h.addEventListener("input", () => {
         if (/^#[0-9a-fA-F]{6}$/.test(h.value.trim())) {
           p.value = h.value.trim();
-          savePrefs();
+          saveLabelPrefs();
           schedulePreview();
         }
       });
@@ -786,28 +797,29 @@ M3x12
     bindColor("lbl-body-color", "lbl-body-hex");
     bindColor("lbl-text-color", "lbl-text-hex");
 
-    const prefIds = [
+    const labelPrefIds = [
       "lbl-format", "lbl-version", "lbl-width", "lbl-style", "lbl-depth",
       "lbl-font-style", "lbl-body-color", "lbl-body-hex", "lbl-text-color",
-      "lbl-text-hex", "lbl-margin", "lbl-max-font", "lbl-divisions", "lbl-gap", "lbl-face-down"
+      "lbl-text-hex", "lbl-margin", "lbl-max-font", "lbl-divisions", "lbl-gap",
+      "lbl-face-down", "lbl-input"
     ];
 
-    function savePrefs() {
+    function saveLabelPrefs() {
       const prefs = {};
-      for (const id of prefIds) {
+      for (const id of labelPrefIds) {
         const el = document.getElementById(id);
         prefs[id] = el.type === "checkbox" ? el.checked : el.value;
       }
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(prefs));
+      try { localStorage.setItem(LABEL_STORAGE_KEY, JSON.stringify(prefs)); } catch {}
       updateDepthWarning();
     }
 
-    function loadPrefs() {
+    function loadLabelPrefs() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
+        const raw = localStorage.getItem(LABEL_STORAGE_KEY);
         if (!raw) return;
         const prefs = JSON.parse(raw);
-        for (const id of prefIds) {
+        for (const id of labelPrefIds) {
           if (!(id in prefs)) continue;
           const el = document.getElementById(id);
           if (el.type === "checkbox") el.checked = Boolean(prefs[id]);
@@ -828,7 +840,6 @@ M3x12
     }
 
     document.getElementById("lbl-reset").addEventListener("click", () => {
-      localStorage.removeItem(STORAGE_KEY);
       document.getElementById("lbl-format").value = "3mf";
       document.getElementById("lbl-version").value = "v2.0.0";
       document.getElementById("lbl-width").value = "1u";
@@ -844,13 +855,15 @@ M3x12
       document.getElementById("lbl-divisions").value = "1";
       document.getElementById("lbl-gap").value = "4";
       document.getElementById("lbl-face-down").checked = true;
-      updateDepthWarning();
+      saveLabelPrefs();
       schedulePreview();
     });
 
-    prefIds.forEach(id => {
+    labelPrefIds.forEach(id => {
       const el = document.getElementById(id);
-      el.addEventListener("change", () => { savePrefs(); schedulePreview(); });
+      if (id === "lbl-body-color" || id === "lbl-text-color" || id === "lbl-body-hex" || id === "lbl-text-hex") return;
+      el.addEventListener("input", () => saveLabelPrefs());
+      el.addEventListener("change", () => { saveLabelPrefs(); schedulePreview(); });
     });
 
     function getLabelLines() {
@@ -941,6 +954,7 @@ M3x12
       ta.value = ta.value.slice(0, start) + snippet + ta.value.slice(end);
       ta.focus();
       ta.selectionStart = ta.selectionEnd = start + snippet.length;
+      saveLabelPrefs();
       schedulePreview();
     }
 
@@ -954,6 +968,7 @@ M3x12
     document.getElementById("btn-preview-label").addEventListener("click", runPreview);
 
     document.getElementById("btn-gen-labels").addEventListener("click", async () => {
+      saveLabelPrefs();
       const errBox = document.getElementById("lbl-error");
       const btn = document.getElementById("btn-gen-labels");
       errBox.style.display = "none";
@@ -1060,10 +1075,80 @@ M3x12
     document.getElementById("btn-close-symbols").addEventListener("click", () => dialog.close());
     symSearch.addEventListener("input", () => renderSymbols(symSearch.value));
 
-    // Bins table
+    // Bins table & persistence
     const binRowsEl = document.getElementById("bin-rows");
+    const binPrefIds = [
+      "bin-format", "bin-label-style", "bin-label-pos", "bin-label-width",
+      "wall-front", "wall-back", "wall-left", "wall-right",
+      "bin-lip", "bin-floor-mode", "bin-fingerslide", "bin-subpitch",
+      "bin-wall", "bin-floor", "bin-magnets", "bin-screws", "bin-quick"
+    ];
 
-    function addBinRow(spec = {}) {
+    function saveBinPrefs() {
+      const prefs = {};
+      for (const id of binPrefIds) {
+        const el = document.getElementById(id);
+        prefs[id] = el.type === "checkbox" ? el.checked : el.value;
+      }
+      prefs.rows = collectBins();
+      try { localStorage.setItem(BIN_STORAGE_KEY, JSON.stringify(prefs)); } catch {}
+    }
+
+    function loadBinPrefs() {
+      let restoredRows = false;
+      try {
+        const raw = localStorage.getItem(BIN_STORAGE_KEY);
+        if (raw) {
+          const prefs = JSON.parse(raw);
+          for (const id of binPrefIds) {
+            if (!(id in prefs)) continue;
+            const el = document.getElementById(id);
+            if (el.type === "checkbox") el.checked = Boolean(prefs[id]);
+            else el.value = prefs[id];
+          }
+          if (Array.isArray(prefs.rows)) {
+            binRowsEl.innerHTML = "";
+            prefs.rows.forEach(r => addBinRow(r, false));
+            restoredRows = true;
+          }
+        }
+      } catch {}
+      if (!restoredRows) {
+        addBinRow({ width: 1, depth: 1, height: 3, vertical_chambers: 1, horizontal_chambers: 1 }, false);
+        addBinRow({ width: 2, depth: 1, height: 3, vertical_chambers: 2, horizontal_chambers: 1 }, false);
+      }
+    }
+
+    binPrefIds.forEach(id => {
+      const el = document.getElementById(id);
+      el.addEventListener("input", () => saveBinPrefs());
+      el.addEventListener("change", () => saveBinPrefs());
+    });
+
+    binRowsEl.addEventListener("input", () => saveBinPrefs());
+    binRowsEl.addEventListener("change", () => saveBinPrefs());
+
+    document.getElementById("bin-reset").addEventListener("click", () => {
+      document.getElementById("bin-format").value = "3mf";
+      document.getElementById("bin-label-style").value = "cullenect";
+      document.getElementById("bin-label-pos").value = "left";
+      document.getElementById("bin-label-width").value = "0";
+      document.getElementById("wall-front").checked = false;
+      document.getElementById("wall-back").checked = true;
+      document.getElementById("wall-left").checked = false;
+      document.getElementById("wall-right").checked = false;
+      document.getElementById("bin-lip").value = "normal";
+      document.getElementById("bin-floor-mode").value = "off";
+      document.getElementById("bin-fingerslide").value = "none";
+      document.getElementById("bin-subpitch").value = "1";
+      document.getElementById("bin-wall").value = "0";
+      document.getElementById("bin-floor").value = "0.7";
+      document.getElementById("bin-magnets").checked = false;
+      document.getElementById("bin-screws").checked = false;
+      saveBinPrefs();
+    });
+
+    function addBinRow(spec = {}, persist = true) {
       const tr = document.createElement("tr");
       tr.innerHTML = `
         <td><input type="number" class="b-w" value="${spec.width ?? 1}" step="0.5" min="0.5" max="20" /></td>
@@ -1071,11 +1156,16 @@ M3x12
         <td><input type="number" class="b-h" value="${spec.height ?? 3}" step="0.5" min="1" max="30" /></td>
         <td><input type="number" class="b-vc" value="${spec.vertical_chambers ?? 1}" min="1" max="20" /></td>
         <td><input type="number" class="b-hc" value="${spec.horizontal_chambers ?? 1}" min="1" max="20" /></td>
-        <td><input type="text" class="b-name" value="${spec.name ?? ""}" placeholder="auto" /></td>
+        <td><input type="text" class="b-name" placeholder="auto" /></td>
         <td><button type="button" class="btn btn-sm b-del" title="Remove">×</button></td>
       `;
-      tr.querySelector(".b-del").addEventListener("click", () => tr.remove());
+      tr.querySelector(".b-name").value = spec.name ?? "";
+      tr.querySelector(".b-del").addEventListener("click", () => {
+        tr.remove();
+        saveBinPrefs();
+      });
       binRowsEl.appendChild(tr);
+      if (persist) saveBinPrefs();
     }
 
     document.getElementById("btn-add-bin").addEventListener("click", () => addBinRow());
@@ -1109,7 +1199,8 @@ M3x12
         });
       }
       binRowsEl.innerHTML = "";
-      parsed.forEach(addBinRow);
+      parsed.forEach(r => addBinRow(r, false));
+      saveBinPrefs();
     });
 
     function collectBins() {
@@ -1125,6 +1216,7 @@ M3x12
     }
 
     document.getElementById("btn-gen-bins").addEventListener("click", async () => {
+      saveBinPrefs();
       const errBox = document.getElementById("bin-error");
       const btn = document.getElementById("btn-gen-bins");
       errBox.style.display = "none";
@@ -1186,9 +1278,12 @@ M3x12
     });
 
     // Init
-    loadPrefs();
-    addBinRow({ width: 1, depth: 1, height: 3, vertical_chambers: 1, horizontal_chambers: 1 });
-    addBinRow({ width: 2, depth: 1, height: 3, vertical_chambers: 2, horizontal_chambers: 1 });
+    loadLabelPrefs();
+    loadBinPrefs();
+    try {
+      const savedTab = localStorage.getItem(TAB_STORAGE_KEY);
+      if (savedTab) setActiveTab(savedTab);
+    } catch {}
     updateLabelCount();
     runPreview();
   </script>

@@ -12,6 +12,9 @@ def test_web_ui_and_api(tmp_path: Path):
     r_idx = client.get("/")
     assert r_idx.status_code == 200
     assert "Gridfinity Cullenect Wrapper" in r_idx.text
+    assert "gfwrap_label_prefs_v1" in r_idx.text
+    assert "gfwrap_bin_prefs_v1" in r_idx.text
+    assert "gfwrap_active_tab_v1" in r_idx.text
 
     r_status = client.get("/api/status")
     assert r_status.status_code == 200
