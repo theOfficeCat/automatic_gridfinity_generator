@@ -43,6 +43,9 @@ RUN chmod +x ./scripts/setup_assets.sh \
     && ./scripts/setup_assets.sh \
     && /app/tools/openscad/squashfs-root/AppRun --version
 
+ENV GFWRAP_ROOT=/app \
+    GFWRAP_OUTPUT_DIR=/app/output
+
 COPY pyproject.toml README.md ./
 COPY src/ ./src/
 RUN pip install --no-cache-dir .

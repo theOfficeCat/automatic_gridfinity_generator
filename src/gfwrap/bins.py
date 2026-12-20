@@ -20,7 +20,19 @@ from .labels import GeneratedFile
 
 logger = logging.getLogger(__name__)
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
+def _detect_app_root() -> Path:
+    env_root = os.environ.get("GFWRAP_ROOT")
+    if env_root:
+        return Path(env_root)
+    module_root = Path(__file__).resolve().parents[2]
+    if (module_root / "vendor" / "gridfinity_extended_openscad").exists() or (
+        module_root / "tools" / "openscad"
+    ).exists():
+        return module_root
+    return Path.cwd()
+
+
+REPO_ROOT = _detect_app_root()
 VENDOR_SCAD = REPO_ROOT / "vendor" / "gridfinity_extended_openscad" / "gridfinity_basic_cup.scad"
 APPIMAGE_OPENSCAD = REPO_ROOT / "tools" / "openscad" / "squashfs-root" / "AppRun"
 

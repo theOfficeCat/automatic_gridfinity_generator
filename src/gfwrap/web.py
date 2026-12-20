@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import os
 import re
 from pathlib import Path
 
@@ -26,8 +27,22 @@ from .labels import (
 logger = logging.getLogger(__name__)
 
 STATIC_DIR = Path(__file__).resolve().parent / "static"
-REPO_ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_OUTPUT_DIR = REPO_ROOT / "output"
+
+
+def _default_output_dir() -> Path:
+    env_out = os.environ.get("GFWRAP_OUTPUT_DIR")
+    if env_out:
+        return Path(env_out)
+    env_root = os.environ.get("GFWRAP_ROOT")
+    if env_root:
+        return Path(env_root) / "output"
+    module_root = Path(__file__).resolve().parents[2]
+    if (module_root / "pyproject.toml").is_file():
+        return module_root / "output"
+    return Path.cwd() / "output"
+
+
+DEFAULT_OUTPUT_DIR = _default_output_dir()
 
 SAFE_SEGMENT_RE = re.compile(r"^[A-Za-z0-9._-]+$")
 
@@ -186,6 +201,3 @@ def create_app(output_root: Path | None = None) -> FastAPI:
         return FileResponse(target, filename=safe_file)
 
     return app
-
-
-app = create_app()
