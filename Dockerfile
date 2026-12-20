@@ -50,7 +50,7 @@ COPY pyproject.toml README.md ./
 COPY src/ ./src/
 RUN pip install --no-cache-dir .
 
-RUN mkdir -p /app/output && chown -R appuser:appuser /app/output
+RUN chmod -R a+rX /app/tools /app/vendor && mkdir -p /app/output && chown -R appuser:appuser /app/output
 
 USER appuser
 
