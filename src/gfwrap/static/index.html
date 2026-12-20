@@ -1,0 +1,1196 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Gridfinity Cullenect Wrapper</title>
+  <style>
+    :root {
+      --bg: #f3f1ec;
+      --surface: #ffffff;
+      --surface-alt: #f8f7f4;
+      --border: #ddd8cf;
+      --text: #1f2523;
+      --muted: #5d6864;
+      --accent: #d94e28;
+      --accent-hover: #bc3f1d;
+      --ok: #1f7a4c;
+      --warn-bg: #fff5e5;
+      --warn-border: #f0b45c;
+      --err-bg: #fdeceb;
+      --err-border: #df6c63;
+      --radius: 10px;
+      --shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.4rem;
+      letter-spacing: -0.01em;
+    }
+
+    header .subtitle {
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 12px;
+      color: var(--muted);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #999;
+    }
+    .dot.ok { background: var(--ok); }
+    .dot.warn { background: #d4891a; }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.92rem;
+    }
+
+    .tab-btn.active {
+      background: var(--text);
+      color: #fff;
+      border-color: var(--text);
+    }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 350px 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 10px;
+    }
+
+    .field.full { grid-column: 1 / -1; }
+
+    label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    input[type="text"],
+    input[type="number"],
+    select,
+    textarea {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 7px 9px;
+      font: inherit;
+      font-size: 0.9rem;
+      background: #fff;
+      color: var(--text);
+    }
+
+    textarea {
+      font-family: var(--mono);
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    input[type="color"] {
+      width: 100%;
+      height: 34px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 2px;
+      background: #fff;
+      cursor: pointer;
+    }
+
+    .color-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .color-row input[type="color"] { width: 46px; flex-shrink: 0; }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.86rem;
+      margin: 6px 0;
+    }
+
+    .checkbox-row input { width: auto; }
+
+    .walls-group {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 0.86rem;
+    }
+
+    .note {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      cursor: pointer;
+      color: var(--text);
+    }
+
+    .chip:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .btn:hover { background: var(--surface-alt); }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-primary:disabled { opacity: 0.6; cursor: wait; }
+
+    .btn-sm {
+      padding: 4px 9px;
+      font-size: 0.78rem;
+    }
+
+    .actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-top: 12px;
+    }
+
+    .preview-box {
+      background: #e5e2db;
+      border: 1px dashed var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      min-height: 90px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .alert {
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-size: 0.85rem;
+      margin-top: 10px;
+    }
+    .alert-warn { background: var(--warn-bg); border: 1px solid var(--warn-border); }
+    .alert-err { background: var(--err-bg); border: 1px solid var(--err-border); }
+
+    .dl-list {
+      list-style: none;
+      margin: 10px 0 0;
+      padding: 0;
+      max-height: 260px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+
+    .dl-list li {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 10px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.85rem;
+    }
+    .dl-list li:last-child { border-bottom: none; }
+    .dl-list .meta { color: var(--muted); font-size: 0.78rem; }
+
+    .bin-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+      margin-bottom: 10px;
+    }
+    .bin-table th {
+      text-align: left;
+      font-size: 0.75rem;
+      color: var(--muted);
+      padding: 4px 4px 6px;
+      border-bottom: 1px solid var(--border);
+    }
+    .bin-table td { padding: 4px; }
+    .bin-table input { padding: 5px 6px; font-size: 0.84rem; }
+
+    dialog {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      max-width: 760px;
+      width: 92vw;
+      max-height: 82vh;
+      padding: 18px;
+      box-shadow: 0 12px 40px rgba(0,0,0,0.18);
+    }
+    dialog::backdrop { background: rgba(0, 0, 0, 0.35); }
+    .sym-list {
+      max-height: 55vh;
+      overflow-y: auto;
+      margin-top: 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+    .sym-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 10px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.84rem;
+    }
+    .sym-row:last-child { border-bottom: none; }
+    .sym-row code {
+      font-family: var(--mono);
+      background: var(--surface-alt);
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Gridfinity Cullenect Wrapper</h1>
+        <div class="subtitle">Batch-generate Black/White Cullenect labels &amp; Gridfinity Extended bins (3MF or STL)</div>
+      </div>
+      <div class="status-pill" id="status-pill">
+        <span class="dot" id="status-dot"></span>
+        <span id="status-text">Checking engines...</span>
+      </div>
+    </header>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="labels">Cullenect Labels</button>
+      <button class="tab-btn" data-tab="bins">Gridfinity Extended Bins</button>
+    </div>
+
+    <!-- LABELS PANEL -->
+    <section class="panel active" id="panel-labels">
+      <div class="grid">
+        <div>
+          <div class="card">
+            <h2>
+              <span>Shared Label Settings</span>
+              <button type="button" class="btn btn-sm" id="lbl-reset">Reset</button>
+            </h2>
+
+            <div class="form-grid">
+              <div class="field full">
+                <label for="lbl-format">Output Format</label>
+                <select id="lbl-format">
+                  <option value="3mf">3MF (Multi-color Black + White)</option>
+                  <option value="stl">STL (single or _body/_text pair)</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="lbl-version">Cullenect Version</label>
+                <select id="lbl-version">
+                  <option value="v2.0.0">v2.0.0 (fits Gridfinity Extended)</option>
+                  <option value="v2+">v2+ (no underside ribs)</option>
+                  <option value="v1.1">v1.1 (legacy 1U)</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="lbl-width">Width (e.g. 1u, 2u, 36mm)</label>
+                <input type="text" id="lbl-width" value="1u" />
+              </div>
+
+              <div class="field full">
+                <label for="lbl-style">Label Style</label>
+                <select id="lbl-style">
+                  <option value="embedded">Embedded (flush multi-color)</option>
+                  <option value="embossed">Embossed (raised text)</option>
+                  <option value="debossed">Debossed (engraved / single color)</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="lbl-depth">Text Depth (mm)</label>
+                <input type="number" id="lbl-depth" value="0.4" step="0.1" min="0.1" max="1.2" />
+              </div>
+
+              <div class="field">
+                <label for="lbl-font-style">Font Weight</label>
+                <select id="lbl-font-style">
+                  <option value="bold">Bold (prints crisper)</option>
+                  <option value="regular">Regular</option>
+                  <option value="italic">Italic</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="lbl-body-color">Body Color</label>
+                <div class="color-row">
+                  <input type="color" id="lbl-body-color" value="#000000" />
+                  <input type="text" id="lbl-body-hex" value="#000000" />
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="lbl-text-color">Text / Symbol Color</label>
+                <div class="color-row">
+                  <input type="color" id="lbl-text-color" value="#FFFFFF" />
+                  <input type="text" id="lbl-text-hex" value="#FFFFFF" />
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="lbl-margin">Margin (mm)</label>
+                <input type="number" id="lbl-margin" value="1.0" step="0.2" min="0" max="10" />
+              </div>
+
+              <div class="field">
+                <label for="lbl-max-font">Max Font Size (mm, optional)</label>
+                <input type="number" id="lbl-max-font" placeholder="auto" step="0.5" min="1" max="20" />
+              </div>
+
+              <div class="field">
+                <label for="lbl-divisions">Divisions per Label</label>
+                <input type="number" id="lbl-divisions" value="1" min="1" max="6" />
+              </div>
+
+              <div class="field">
+                <label for="lbl-gap">Plate Spacing (mm)</label>
+                <input type="number" id="lbl-gap" value="4" step="1" min="0" max="30" />
+              </div>
+            </div>
+
+            <div class="checkbox-row">
+              <input type="checkbox" id="lbl-face-down" checked />
+              <label for="lbl-face-down" style="margin:0;color:var(--text);font-weight:500;">
+                Orient embedded labels face-down (smooth plate finish)
+              </label>
+            </div>
+            <div class="note">
+              Keep embedded depth &le; 0.4 mm on Cullenect v2.0.0 so text stays above the underside ribs and click groove.
+            </div>
+            <div id="lbl-depth-warn" class="alert alert-warn" style="display:none;">
+              Depth &gt; 0.4 mm may intersect the underside click groove or ribs on Cullenect v2.0.0 labels.
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="card">
+            <h2>
+              <span>Labels (one per line)</span>
+              <button type="button" class="btn btn-sm" id="btn-open-symbols">Symbols...</button>
+            </h2>
+            <div class="toolbar">
+              <button type="button" class="chip" data-insert="{bolt(12)}">{bolt(12)}</button>
+              <button type="button" class="chip" data-insert="{head(hex)}">{head(hex)}</button>
+              <button type="button" class="chip" data-insert="{head(+)}">{head(+)}</button>
+              <button type="button" class="chip" data-insert="{head(torx)}">{head(torx)}</button>
+              <button type="button" class="chip" data-insert="{nut}">{nut}</button>
+              <button type="button" class="chip" data-insert="{washer}">{washer}</button>
+              <button type="button" class="chip" data-insert="{cullbolt(+)}">{cullbolt(+)}</button>
+              <button type="button" class="chip" data-insert="{|}">{|}</button>
+              <button type="button" class="chip" data-insert="\n">\n (line break)</button>
+            </div>
+            <textarea id="lbl-input" rows="8" placeholder="M3x8&#10;M3x12&#10;{head(hex)} {bolt(16)}\nM3x16">M3x8
+M3x12
+{head(hex)} {bolt(16)}\nM3x16
+{nut} M3
+{washer} M3</textarea>
+            <div class="note">Use <code>\n</code> inside a line for two-line labels. Click any line to update the preview below.</div>
+
+            <div class="actions-row">
+              <button type="button" class="btn btn-primary" id="btn-gen-labels">Generate Label Batch</button>
+              <button type="button" class="btn" id="btn-preview-label">Refresh Preview</button>
+              <span id="lbl-count" class="note" style="margin:0;"></span>
+            </div>
+            <div id="lbl-error" class="alert alert-err" style="display:none;"></div>
+          </div>
+
+          <div class="card">
+            <h2>
+              <span>Live Preview</span>
+              <span class="note" id="preview-caption" style="margin:0;"></span>
+            </h2>
+            <div class="preview-box" id="preview-box">
+              <span class="note">Edit or click a label line to preview it.</span>
+            </div>
+          </div>
+
+          <div class="card" id="lbl-results" style="display:none;">
+            <h2>Downloads</h2>
+            <div id="lbl-warnings"></div>
+            <div class="actions-row" style="margin-top:0;">
+              <a class="btn btn-primary" id="lbl-dl-plate" href="#">Download Combined Plate</a>
+              <a class="btn" id="lbl-dl-zip" href="#">Download All (.zip)</a>
+            </div>
+            <div class="note" style="margin-top:8px;">Saved to: <code id="lbl-out-dir"></code></div>
+            <ul class="dl-list" id="lbl-dl-list"></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BINS PANEL -->
+    <section class="panel" id="panel-bins">
+      <div class="grid">
+        <div>
+          <div class="card">
+            <h2>Shared Bin Settings</h2>
+            <div class="form-grid">
+              <div class="field full">
+                <label for="bin-format">Output Format</label>
+                <select id="bin-format">
+                  <option value="3mf">3MF</option>
+                  <option value="stl">STL</option>
+                </select>
+              </div>
+
+              <div class="field full">
+                <label for="bin-label-style">Label Tab Style</label>
+                <select id="bin-label-style">
+                  <option value="cullenect" selected>cullenect (Cullenect Click Labels V2)</option>
+                  <option value="cullenect_legacy">cullenect_legacy (Cullenect V1)</option>
+                  <option value="pred">pred (Pred printable label)</option>
+                  <option value="gflabel">gflabel (basic)</option>
+                  <option value="normal">normal (flat label tab)</option>
+                  <option value="disabled">disabled (no label)</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="bin-label-pos">Label Position</label>
+                <select id="bin-label-pos">
+                  <option value="left">left</option>
+                  <option value="center">center</option>
+                  <option value="right">right</option>
+                  <option value="leftchamber">leftchamber</option>
+                  <option value="centerchamber">centerchamber</option>
+                  <option value="rightchamber">rightchamber</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="bin-label-width">Label Width (U, 0 = full)</label>
+                <input type="number" id="bin-label-width" value="0" step="0.5" min="0" max="20" />
+              </div>
+
+              <div class="field full">
+                <label>Label Walls</label>
+                <div class="walls-group">
+                  <label class="checkbox-row"><input type="checkbox" id="wall-front" /> Front</label>
+                  <label class="checkbox-row"><input type="checkbox" id="wall-back" checked /> Back</label>
+                  <label class="checkbox-row"><input type="checkbox" id="wall-left" /> Left</label>
+                  <label class="checkbox-row"><input type="checkbox" id="wall-right" /> Right</label>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="bin-lip">Lip Style</label>
+                <select id="bin-lip">
+                  <option value="normal">normal</option>
+                  <option value="reduced">reduced</option>
+                  <option value="reduced_double">reduced_double</option>
+                  <option value="minimum">minimum</option>
+                  <option value="none">none</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="bin-floor-mode">Efficient Floor</label>
+                <select id="bin-floor-mode">
+                  <option value="off">off</option>
+                  <option value="on">on</option>
+                  <option value="rounded">rounded</option>
+                  <option value="smooth">smooth</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="bin-fingerslide">Finger Slide</label>
+                <select id="bin-fingerslide">
+                  <option value="none">none</option>
+                  <option value="rounded">rounded</option>
+                  <option value="chamfered">chamfered</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="bin-subpitch">Base Sub-pitch</label>
+                <select id="bin-subpitch">
+                  <option value="1">1 (standard 42mm)</option>
+                  <option value="2">2 (half pitch)</option>
+                  <option value="3">3 (third pitch)</option>
+                  <option value="4">4 (quarter pitch)</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="bin-wall">Wall Thickness (0 = auto)</label>
+                <input type="number" id="bin-wall" value="0" step="0.05" min="0" max="5" />
+              </div>
+
+              <div class="field">
+                <label for="bin-floor">Floor Thickness (mm)</label>
+                <input type="number" id="bin-floor" value="0.7" step="0.1" min="0.2" max="10" />
+              </div>
+            </div>
+
+            <div class="checkbox-row">
+              <input type="checkbox" id="bin-magnets" />
+              <label for="bin-magnets" style="margin:0;color:var(--text);font-weight:500;">Enable Magnet Holes (6.5×2.4mm)</label>
+            </div>
+            <div class="checkbox-row">
+              <input type="checkbox" id="bin-screws" />
+              <label for="bin-screws" style="margin:0;color:var(--text);font-weight:500;">Enable Screw Holes (M3)</label>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="card">
+            <h2>
+              <span>Bins to Generate</span>
+              <button type="button" class="btn btn-sm" id="btn-add-bin">+ Add Bin</button>
+            </h2>
+            <table class="bin-table">
+              <thead>
+                <tr>
+                  <th style="width:62px;">W (U)</th>
+                  <th style="width:62px;">D (U)</th>
+                  <th style="width:62px;">H (U)</th>
+                  <th style="width:60px;">V-Div</th>
+                  <th style="width:60px;">H-Div</th>
+                  <th>Name (optional)</th>
+                  <th style="width:36px;"></th>
+                </tr>
+              </thead>
+              <tbody id="bin-rows"></tbody>
+            </table>
+
+            <div class="field" style="margin-top:12px;">
+              <label for="bin-quick">Quick-Paste Specs (one per line, e.g. <code>2x1x3 2x1 my_bin</code>)</label>
+              <div style="display:flex;gap:8px;">
+                <textarea id="bin-quick" rows="2" placeholder="1x1x3&#10;2x1x3 2x1 screws"></textarea>
+                <button type="button" class="btn btn-sm" id="btn-parse-bins" style="flex-shrink:0;">Load</button>
+              </div>
+            </div>
+
+            <div class="actions-row">
+              <button type="button" class="btn btn-primary" id="btn-gen-bins">Generate Bins</button>
+            </div>
+            <div id="bin-error" class="alert alert-err" style="display:none;"></div>
+          </div>
+
+          <div class="card" id="bin-results" style="display:none;">
+            <h2>Bin Downloads</h2>
+            <div id="bin-warnings"></div>
+            <div class="actions-row" style="margin-top:0;">
+              <a class="btn btn-primary" id="bin-dl-zip" href="#">Download All (.zip)</a>
+            </div>
+            <div class="note" style="margin-top:8px;">Saved to: <code id="bin-out-dir"></code></div>
+            <ul class="dl-list" id="bin-dl-list"></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <dialog id="symbols-dialog">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <h2 style="margin:0;font-size:1.1rem;">Insert gflabel Symbol / Fragment</h2>
+      <button type="button" class="btn btn-sm" id="btn-close-symbols">Close</button>
+    </div>
+    <div style="margin-top:10px;">
+      <input type="text" id="sym-search" placeholder="Search symbols (e.g. bolt, nut, diode, resistor, usb)..." />
+    </div>
+    <div class="sym-list" id="sym-list"></div>
+  </dialog>
+
+  <script>
+    const STORAGE_KEY = "gfwrap_label_prefs_v1";
+
+    function fmtBytes(bytes) {
+      if (bytes < 1024) return bytes + " B";
+      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
+      return (bytes / (1024 * 1024)).toFixed(2) + " MB";
+    }
+
+    // Tabs
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("panel-" + btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    // Engine status
+    async function loadStatus() {
+      const dot = document.getElementById("status-dot");
+      const txt = document.getElementById("status-text");
+      try {
+        const res = await fetch("/api/status");
+        const data = await res.json();
+        const scadOk = data.openscad.found && data.openscad.scad_found && data.openscad.supports_manifold;
+        dot.className = "dot " + (scadOk ? "ok" : "warn");
+        const scadLabel = data.openscad.found ? (data.openscad.version || "OpenSCAD ok") : "OpenSCAD missing";
+        txt.textContent = `gflabel ${data.gflabel_version} · ${scadLabel}`;
+      } catch (e) {
+        dot.className = "dot warn";
+        txt.textContent = "Server unreachable";
+      }
+    }
+    loadStatus();
+
+    // Color picker sync
+    function bindColor(pickerId, hexId) {
+      const p = document.getElementById(pickerId);
+      const h = document.getElementById(hexId);
+      p.addEventListener("input", () => { h.value = p.value.toUpperCase(); savePrefs(); schedulePreview(); });
+      h.addEventListener("input", () => {
+        if (/^#[0-9a-fA-F]{6}$/.test(h.value.trim())) {
+          p.value = h.value.trim();
+          savePrefs();
+          schedulePreview();
+        }
+      });
+    }
+    bindColor("lbl-body-color", "lbl-body-hex");
+    bindColor("lbl-text-color", "lbl-text-hex");
+
+    const prefIds = [
+      "lbl-format", "lbl-version", "lbl-width", "lbl-style", "lbl-depth",
+      "lbl-font-style", "lbl-body-color", "lbl-body-hex", "lbl-text-color",
+      "lbl-text-hex", "lbl-margin", "lbl-max-font", "lbl-divisions", "lbl-gap", "lbl-face-down"
+    ];
+
+    function savePrefs() {
+      const prefs = {};
+      for (const id of prefIds) {
+        const el = document.getElementById(id);
+        prefs[id] = el.type === "checkbox" ? el.checked : el.value;
+      }
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(prefs));
+      updateDepthWarning();
+    }
+
+    function loadPrefs() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const prefs = JSON.parse(raw);
+        for (const id of prefIds) {
+          if (!(id in prefs)) continue;
+          const el = document.getElementById(id);
+          if (el.type === "checkbox") el.checked = Boolean(prefs[id]);
+          else el.value = prefs[id];
+        }
+      } catch {}
+      updateDepthWarning();
+    }
+
+    function updateDepthWarning() {
+      const style = document.getElementById("lbl-style").value;
+      const ver = document.getElementById("lbl-version").value;
+      const depth = parseFloat(document.getElementById("lbl-depth").value || "0.4");
+      const warn = document.getElementById("lbl-depth-warn");
+      warn.style.display = (style === "embedded" && ver !== "v2+" && depth > 0.4) ? "block" : "none";
+      const fd = document.getElementById("lbl-face-down");
+      fd.disabled = (style !== "embedded");
+    }
+
+    document.getElementById("lbl-reset").addEventListener("click", () => {
+      localStorage.removeItem(STORAGE_KEY);
+      document.getElementById("lbl-format").value = "3mf";
+      document.getElementById("lbl-version").value = "v2.0.0";
+      document.getElementById("lbl-width").value = "1u";
+      document.getElementById("lbl-style").value = "embedded";
+      document.getElementById("lbl-depth").value = "0.4";
+      document.getElementById("lbl-font-style").value = "bold";
+      document.getElementById("lbl-body-color").value = "#000000";
+      document.getElementById("lbl-body-hex").value = "#000000";
+      document.getElementById("lbl-text-color").value = "#FFFFFF";
+      document.getElementById("lbl-text-hex").value = "#FFFFFF";
+      document.getElementById("lbl-margin").value = "1.0";
+      document.getElementById("lbl-max-font").value = "";
+      document.getElementById("lbl-divisions").value = "1";
+      document.getElementById("lbl-gap").value = "4";
+      document.getElementById("lbl-face-down").checked = true;
+      updateDepthWarning();
+      schedulePreview();
+    });
+
+    prefIds.forEach(id => {
+      const el = document.getElementById(id);
+      el.addEventListener("change", () => { savePrefs(); schedulePreview(); });
+    });
+
+    function getLabelLines() {
+      return document.getElementById("lbl-input").value
+        .split(/\r?\n/)
+        .map(s => s.trim())
+        .filter(Boolean);
+    }
+
+    function getActiveLine() {
+      const ta = document.getElementById("lbl-input");
+      const val = ta.value;
+      const pos = ta.selectionStart || 0;
+      const before = val.slice(0, pos);
+      const lineIdx = before.split(/\r?\n/).length - 1;
+      const lines = val.split(/\r?\n/);
+      const chosen = (lines[lineIdx] || "").trim();
+      if (chosen) return chosen;
+      return getLabelLines()[0] || "";
+    }
+
+    function buildLabelPayload() {
+      const maxFontRaw = document.getElementById("lbl-max-font").value.trim();
+      return {
+        labels: getLabelLines(),
+        output_format: document.getElementById("lbl-format").value,
+        cullenect_version: document.getElementById("lbl-version").value,
+        width: document.getElementById("lbl-width").value.trim() || "1u",
+        style: document.getElementById("lbl-style").value,
+        depth_mm: parseFloat(document.getElementById("lbl-depth").value) || 0.4,
+        face_down: document.getElementById("lbl-face-down").checked,
+        body_color: document.getElementById("lbl-body-hex").value.trim() || "#000000",
+        text_color: document.getElementById("lbl-text-hex").value.trim() || "#FFFFFF",
+        font_style: document.getElementById("lbl-font-style").value,
+        font_size_max_mm: maxFontRaw ? parseFloat(maxFontRaw) : null,
+        margin_mm: parseFloat(document.getElementById("lbl-margin").value) || 0,
+        divisions: parseInt(document.getElementById("lbl-divisions").value, 10) || 1,
+        plate_gap_mm: parseFloat(document.getElementById("lbl-gap").value) || 4,
+      };
+    }
+
+    function updateLabelCount() {
+      const n = getLabelLines().length;
+      document.getElementById("lbl-count").textContent = `${n} label${n === 1 ? "" : "s"}`;
+    }
+
+    let previewTimer = null;
+    function schedulePreview() {
+      updateLabelCount();
+      clearTimeout(previewTimer);
+      previewTimer = setTimeout(runPreview, 450);
+    }
+
+    async function runPreview() {
+      const line = getActiveLine();
+      const box = document.getElementById("preview-box");
+      const cap = document.getElementById("preview-caption");
+      if (!line) {
+        box.innerHTML = '<span class="note">Enter a label to preview.</span>';
+        cap.textContent = "";
+        return;
+      }
+      cap.textContent = line;
+      const payload = buildLabelPayload();
+      payload.labels = [line];
+      payload.preview_text = line;
+      try {
+        const res = await fetch("/api/labels/preview", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          box.innerHTML = `<span class="note" style="color:#b42318;">${data.detail || "Preview error"}</span>`;
+          return;
+        }
+        box.innerHTML = data.svg;
+      } catch (e) {
+        box.innerHTML = '<span class="note" style="color:#b42318;">Preview request failed.</span>';
+      }
+    }
+
+    function insertAtCursor(snippet) {
+      const ta = document.getElementById("lbl-input");
+      const start = ta.selectionStart ?? ta.value.length;
+      const end = ta.selectionEnd ?? ta.value.length;
+      ta.value = ta.value.slice(0, start) + snippet + ta.value.slice(end);
+      ta.focus();
+      ta.selectionStart = ta.selectionEnd = start + snippet.length;
+      schedulePreview();
+    }
+
+    document.querySelectorAll(".chip[data-insert]").forEach(btn => {
+      btn.addEventListener("click", () => insertAtCursor(btn.dataset.insert));
+    });
+
+    const lblInput = document.getElementById("lbl-input");
+    lblInput.addEventListener("input", schedulePreview);
+    lblInput.addEventListener("click", schedulePreview);
+    document.getElementById("btn-preview-label").addEventListener("click", runPreview);
+
+    document.getElementById("btn-gen-labels").addEventListener("click", async () => {
+      const errBox = document.getElementById("lbl-error");
+      const btn = document.getElementById("btn-gen-labels");
+      errBox.style.display = "none";
+      const payload = buildLabelPayload();
+      if (!payload.labels.length) {
+        errBox.textContent = "Please enter at least one label.";
+        errBox.style.display = "block";
+        return;
+      }
+      btn.disabled = true;
+      btn.textContent = "Generating...";
+      try {
+        const res = await fetch("/api/labels/generate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.detail || "Generation failed.");
+        }
+        renderLabelResults(data);
+      } catch (e) {
+        errBox.textContent = e.message;
+        errBox.style.display = "block";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Generate Label Batch";
+      }
+    });
+
+    function renderLabelResults(data) {
+      document.getElementById("lbl-results").style.display = "block";
+      const plateLink = document.getElementById("lbl-dl-plate");
+      if (data.plate_url) {
+        plateLink.href = data.plate_url;
+        plateLink.textContent = `Combined Plate (${data.plate_name})`;
+        plateLink.style.display = "inline-flex";
+      } else {
+        plateLink.style.display = "none";
+      }
+      const zipLink = document.getElementById("lbl-dl-zip");
+      zipLink.href = data.zip_url;
+      document.getElementById("lbl-out-dir").textContent = data.output_dir;
+
+      const warnDiv = document.getElementById("lbl-warnings");
+      warnDiv.innerHTML = (data.warnings || [])
+        .map(w => `<div class="alert alert-warn" style="margin-bottom:10px;">${w}</div>`).join("");
+
+      const list = document.getElementById("lbl-dl-list");
+      list.innerHTML = data.files.map(f => `
+        <li>
+          <span>${f.name} <span class="meta">(${f.kind} · ${fmtBytes(f.size_bytes)})</span></span>
+          <a class="btn btn-sm" href="${f.url}">Download</a>
+        </li>
+      `).join("");
+    }
+
+    // Symbols modal
+    let symbolCatalog = null;
+    const dialog = document.getElementById("symbols-dialog");
+    const symSearch = document.getElementById("sym-search");
+    const symList = document.getElementById("sym-list");
+
+    function renderSymbols(filter = "") {
+      if (!symbolCatalog) return;
+      const q = filter.trim().toLowerCase();
+      const rows = [];
+      for (const f of symbolCatalog.fragments) {
+        const nameStr = f.names.join(", ");
+        const desc = (f.description || "").replace(/\s+/g, " ").trim();
+        if (q && !nameStr.toLowerCase().includes(q) && !desc.toLowerCase().includes(q)) continue;
+        const snippet = `{${f.names[0]}}`;
+        rows.push({ code: snippet, desc: desc || "Fragment" });
+      }
+      for (const s of symbolCatalog.symbols) {
+        const hay = `${s.id} ${s.name} ${s.category} ${s.standard}`.toLowerCase();
+        if (q && !hay.includes(q)) continue;
+        rows.push({ code: `{symbol(${s.id})}`, desc: `${s.name} (${s.category})` });
+      }
+      symList.innerHTML = rows.slice(0, 150).map(r => `
+        <div class="sym-row">
+          <div><code>${r.code}</code> <span class="note">${r.desc}</span></div>
+          <button type="button" class="btn btn-sm" data-sym="${r.code}">Insert</button>
+        </div>
+      `).join("") || '<div class="sym-row"><span class="note">No matching symbols.</span></div>';
+
+      symList.querySelectorAll("button[data-sym]").forEach(b => {
+        b.addEventListener("click", () => {
+          insertAtCursor(b.dataset.sym);
+          dialog.close();
+        });
+      });
+    }
+
+    document.getElementById("btn-open-symbols").addEventListener("click", async () => {
+      if (!symbolCatalog) {
+        const res = await fetch("/api/symbols");
+        symbolCatalog = await res.json();
+      }
+      renderSymbols(symSearch.value);
+      dialog.showModal();
+    });
+    document.getElementById("btn-close-symbols").addEventListener("click", () => dialog.close());
+    symSearch.addEventListener("input", () => renderSymbols(symSearch.value));
+
+    // Bins table
+    const binRowsEl = document.getElementById("bin-rows");
+
+    function addBinRow(spec = {}) {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td><input type="number" class="b-w" value="${spec.width ?? 1}" step="0.5" min="0.5" max="20" /></td>
+        <td><input type="number" class="b-d" value="${spec.depth ?? 1}" step="0.5" min="0.5" max="20" /></td>
+        <td><input type="number" class="b-h" value="${spec.height ?? 3}" step="0.5" min="1" max="30" /></td>
+        <td><input type="number" class="b-vc" value="${spec.vertical_chambers ?? 1}" min="1" max="20" /></td>
+        <td><input type="number" class="b-hc" value="${spec.horizontal_chambers ?? 1}" min="1" max="20" /></td>
+        <td><input type="text" class="b-name" value="${spec.name ?? ""}" placeholder="auto" /></td>
+        <td><button type="button" class="btn btn-sm b-del" title="Remove">×</button></td>
+      `;
+      tr.querySelector(".b-del").addEventListener("click", () => tr.remove());
+      binRowsEl.appendChild(tr);
+    }
+
+    document.getElementById("btn-add-bin").addEventListener("click", () => addBinRow());
+    document.getElementById("btn-parse-bins").addEventListener("click", () => {
+      const text = document.getElementById("bin-quick").value.trim();
+      const errBox = document.getElementById("bin-error");
+      errBox.style.display = "none";
+      if (!text) return;
+      const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const parsed = [];
+      for (const line of lines) {
+        const toks = line.split(/\s+/);
+        const m = toks[0].match(/^(\d+(?:\.\d+)?)x(\d+(?:\.\d+)?)x(\d+(?:\.\d+)?)$/i);
+        if (!m) {
+          errBox.textContent = `Cannot parse '${line}'. Use e.g. 2x1x3 or 2x1x3 2x1 screws`;
+          errBox.style.display = "block";
+          return;
+        }
+        let vc = 1, hc = 1, rest = toks.slice(1);
+        if (rest.length) {
+          const cm = rest[0].match(/^(\d+)x(\d+)$/i);
+          if (cm) { vc = parseInt(cm[1], 10); hc = parseInt(cm[2], 10); rest = rest.slice(1); }
+        }
+        parsed.push({
+          width: parseFloat(m[1]),
+          depth: parseFloat(m[2]),
+          height: parseFloat(m[3]),
+          vertical_chambers: vc,
+          horizontal_chambers: hc,
+          name: rest.join("_"),
+        });
+      }
+      binRowsEl.innerHTML = "";
+      parsed.forEach(addBinRow);
+    });
+
+    function collectBins() {
+      const rows = Array.from(binRowsEl.querySelectorAll("tr"));
+      return rows.map(tr => ({
+        width: parseFloat(tr.querySelector(".b-w").value) || 1,
+        depth: parseFloat(tr.querySelector(".b-d").value) || 1,
+        height: parseFloat(tr.querySelector(".b-h").value) || 3,
+        vertical_chambers: parseInt(tr.querySelector(".b-vc").value, 10) || 1,
+        horizontal_chambers: parseInt(tr.querySelector(".b-hc").value, 10) || 1,
+        name: tr.querySelector(".b-name").value.trim() || null,
+      }));
+    }
+
+    document.getElementById("btn-gen-bins").addEventListener("click", async () => {
+      const errBox = document.getElementById("bin-error");
+      const btn = document.getElementById("btn-gen-bins");
+      errBox.style.display = "none";
+      const bins = collectBins();
+      if (!bins.length) {
+        errBox.textContent = "Add at least one bin.";
+        errBox.style.display = "block";
+        return;
+      }
+      const payload = {
+        bins,
+        output_format: document.getElementById("bin-format").value,
+        label_style: document.getElementById("bin-label-style").value,
+        label_position: document.getElementById("bin-label-pos").value,
+        label_width_u: parseFloat(document.getElementById("bin-label-width").value) || 0,
+        label_walls: [
+          document.getElementById("wall-front").checked ? 1 : 0,
+          document.getElementById("wall-back").checked ? 1 : 0,
+          document.getElementById("wall-left").checked ? 1 : 0,
+          document.getElementById("wall-right").checked ? 1 : 0,
+        ],
+        lip_style: document.getElementById("bin-lip").value,
+        efficient_floor: document.getElementById("bin-floor-mode").value,
+        fingerslide: document.getElementById("bin-fingerslide").value,
+        sub_pitch: parseInt(document.getElementById("bin-subpitch").value, 10) || 1,
+        wall_thickness: parseFloat(document.getElementById("bin-wall").value) || 0,
+        floor_thickness: parseFloat(document.getElementById("bin-floor").value) || 0.7,
+        enable_magnets: document.getElementById("bin-magnets").checked,
+        enable_screws: document.getElementById("bin-screws").checked,
+      };
+      btn.disabled = true;
+      btn.textContent = "Generating (OpenSCAD)...";
+      try {
+        const res = await fetch("/api/bins/generate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Bin generation failed.");
+        document.getElementById("bin-results").style.display = "block";
+        document.getElementById("bin-dl-zip").href = data.zip_url;
+        document.getElementById("bin-out-dir").textContent = data.output_dir;
+        document.getElementById("bin-warnings").innerHTML = (data.warnings || [])
+          .map(w => `<div class="alert alert-warn" style="margin-bottom:10px;">${w}</div>`).join("");
+        document.getElementById("bin-dl-list").innerHTML = data.files.map(f => `
+          <li>
+            <span>${f.name} <span class="meta">(${fmtBytes(f.size_bytes)})</span></span>
+            <a class="btn btn-sm" href="${f.url}">Download</a>
+          </li>
+        `).join("");
+      } catch (e) {
+        errBox.textContent = e.message;
+        errBox.style.display = "block";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Generate Bins";
+      }
+    });
+
+    // Init
+    loadPrefs();
+    addBinRow({ width: 1, depth: 1, height: 3, vertical_chambers: 1, horizontal_chambers: 1 });
+    addBinRow({ width: 2, depth: 1, height: 3, vertical_chambers: 2, horizontal_chambers: 1 });
+    updateLabelCount();
+    runPreview();
+  </script>
+</body>
+</html>

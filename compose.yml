@@ -1,0 +1,11 @@
+services:
+  gridfinity:
+    image: gridfinity-wrapper:latest
+    build: .
+    container_name: gridfinity
+    restart: unless-stopped
+    mem_limit: 2g
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./output:/app/output
